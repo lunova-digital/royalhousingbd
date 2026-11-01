@@ -264,6 +264,10 @@ details[open] .faq-minus { display: block; }
   .suggest-none { @apply px-3 py-3 text-sm text-muted-fg; }
   .search-dialog { @apply m-auto mt-[12svh] w-[min(100%-1.5rem,40rem)] rounded-3xl border border-line bg-surface p-0 text-fg shadow-2xl; }
   .search-dialog::backdrop { background: rgb(var(--primary-rgb) / 0.5); }
+  /* The suggestions flow inside the modal (no floating list to scroll to); the modal itself never outgrows the screen. */
+  .search-dialog { max-height: calc(100dvh - 1.5rem); overflow-y: auto; overscroll-behavior: contain; }
+  .search-dialog .suggest { position: static; margin-top: 0.5rem; max-height: none; overflow: visible; border: 0; background: transparent; box-shadow: none; padding: 0; }
+  @media (max-width: 639.98px) { .search-dialog { margin-top: 0.75rem; } }
   .video-dialog { @apply m-auto w-[min(100%-1.5rem,56rem)] rounded-3xl border-0 bg-ink-950 p-3 text-white shadow-2xl; }
   .video-dialog::backdrop { background: rgb(var(--primary-rgb) / 0.75); }
 
@@ -271,6 +275,9 @@ details[open] .faq-minus { display: block; }
   .snap-row::-webkit-scrollbar { display: none; }
   .snap-row > * { @apply w-[82%] shrink-0 snap-start sm:w-[46%] lg:w-auto; }
 }
+
+/* A modal owns the screen: the page behind it does not scroll. */
+html:has(dialog:modal) { overflow: hidden; }
 
 @keyframes sheet-up { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes fade-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }

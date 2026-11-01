@@ -22,5 +22,5 @@
     <input type="search" name="q" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" placeholder="{{ __('site::layout.search_placeholder') }}" aria-label="{{ __('site::common.search') }}" @if ($autofocus ?? false) data-autofocus @endif class="h-11 min-w-0 flex-1 bg-transparent px-3 text-sm text-fg outline-none placeholder:text-muted-fg" />
     <button type="submit" class="btn-consult btn-sm h-11 shrink-0 px-4 sm:px-5" aria-label="{{ __('site::common.search') }}">@include('site::partials.icon', ['name' => 'search', 'class' => 'size-4']) <span class="hidden sm:inline">{{ __('site::common.search') }}</span></button>
   </div>
-  <div class="suggest" data-suggest-panel role="listbox" hidden></div>
+  <div class="suggest col-span-2" data-suggest-panel role="listbox" hidden></div>
 </form>
