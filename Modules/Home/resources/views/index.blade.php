@@ -164,6 +164,9 @@
   </div>
 </section>
 
+{{-- Other services: marketing cards (Lift, Generator, …) managed under Site → Other services --}}
+@include('service::partials.cards', ['services' => $services])
+
 {{-- 8. Videos (FR-HOME-004): only when the admin has added some; centred --}}
 @php($videoIds = $videos->map(fn ($v) => ['id' => $v->youtubeId(), 'title' => $v->title])->filter(fn ($v) => $v['id'])->values())
 @if ($videoIds->count())

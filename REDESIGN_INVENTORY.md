@@ -159,7 +159,7 @@ booking), zoom +/−/reset, per-project maps (now switchable without a reload).
 ## What was added
 | Area | Where |
 |---|---|
-| Other services (Car, Solar, Lift) | `Modules/Service` (model, admin CRUD under Site → Other services, `/services/{slug}`, footer column) |
+| Other services (Lift, Generator + whatever the client adds) | `Modules/Service` (model with optional price, admin CRUD under Site → Other services, `/services/{slug}`, footer column, marketing cards on the home page with WhatsApp + Call) |
 | Accounts | `Modules/Account`: `members` table + `member` guard + `members` password broker (separate from the admin); admin door moved to `/admin/login` |
 | Google | Socialite, `config/services.php`, `.env.example` |
 | Saved + profile | `saved_listings`, `/account/saved`, `/account/profile`, avatar cropper, admin "Saves" column |
