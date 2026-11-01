@@ -39,7 +39,7 @@ class HomeController
             'nav' => 'about',
         ], [
             'stats' => Site::list('about_stats'),
-            'team' => Site::list('team_members'),
+            'team' => Site::showTeam() ? Site::list('team_members') : [],
             'partners' => Site::list('partners'),
         ]));
     }

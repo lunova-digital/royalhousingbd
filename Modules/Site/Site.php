@@ -254,6 +254,12 @@ class Site
         return '/storage/'.ltrim($path, '/');
     }
 
+    /** The About page's team section is on only when the client switched it on and added someone. */
+    public static function showTeam(): bool
+    {
+        return (self::settings()['show_team'] ?? '0') === '1' && self::list('team_members') !== [];
+    }
+
     /** Turn a JSON list setting into rows. */
     public static function list(string $key): array
     {
