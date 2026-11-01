@@ -148,6 +148,15 @@ tests/Feature/           cross-module tests: public pages + admin API
   `Modules/Masterplan/resources/js/plan-map.ts` places the SVG as a Leaflet
   (CRS.Simple) overlay and paints each group by status with classes; it is the
   core shared by the public map and the admin builder.
+- The Dhaka Icon City map is one SVG for the whole project
+  (`database/seeders/assets/layouts/dhaka-icon-city.svg`): the project plan as an
+  embedded WebP base with 327 traced `plan-plot` groups on top (fill-opacity keeps the
+  printed plot numbers readable under the status colour). Its brochure is
+  `database/seeders/assets/brochures/dhaka-icon-city-brochure.pdf`. `ProjectSeeder`
+  loads both (via `DemoSeeder` on a fresh install, and as a deploy hook on a live site,
+  where it swaps the old four demo maps once and then leaves the maps to the client);
+  it attaches the brochure to the plot listing. Plot numbers, prices and availability
+  are sample data: set the real ones in the admin builder.
 
 ## Adding to a module
 

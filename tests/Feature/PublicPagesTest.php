@@ -50,7 +50,7 @@ class PublicPagesTest extends TestCase
     {
         // A feature name, the masterplan the plot belongs to, a type name, and several words together.
         $this->get('/projects?q=gas')->assertOk()->assertSee('Corner plot')->assertDontSee('Duplex house');
-        $this->get('/projects?q=royal+city')->assertOk()->assertSee('Corner plot')->assertDontSee('Duplex house');
+        $this->get('/projects?q=dhaka+icon')->assertOk()->assertSee('Corner plot')->assertDontSee('Duplex house');
         $this->get('/projects?q=five+star')->assertOk()->assertSee('Beachfront hotel')->assertDontSee('Corner plot');
         $this->get('/projects?q=lift+mirpur')->assertOk()->assertSee('1450 sqft flat')->assertDontSee('Beachfront hotel');
     }
@@ -80,7 +80,7 @@ class PublicPagesTest extends TestCase
 
     public function test_masterplan_pages_render_plots(): void
     {
-        $this->get('/map')->assertOk()->assertSee('Royal City Phase 1')->assertSee('Open map');
+        $this->get('/map')->assertOk()->assertSee('Dhaka Icon City')->assertSee('Open map');
         $masterplan = Masterplan::query()->first();
         $plot = $masterplan->plots->first();
         $this->get($masterplan->url())
@@ -144,6 +144,6 @@ class PublicPagesTest extends TestCase
         $json = $this->getJson($masterplan->url().'?json=1')->assertOk()->assertJsonPath('slug', $masterplan->slug)->assertJsonPath('counts.available', $masterplan->statusCounts()['available'])->json();
         $this->assertSame($masterplan->plots->count(), count($json['plots']));
         $this->assertArrayHasKey('sizeRaw', $json['plots'][0]);
-        $this->get($masterplan->url())->assertOk()->assertSee('data-plan-project', false)->assertSee('data-plot-consult', false)->assertSee('data-grip', false);
+        $this->get($masterplan->url())->assertOk()->assertSee('data-plot-consult', false)->assertSee('data-grip', false);
     }
 }

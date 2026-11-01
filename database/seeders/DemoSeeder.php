@@ -13,17 +13,16 @@ use Modules\Listing\Models\Feature;
 use Modules\Listing\Models\Listing;
 use Modules\Listing\Models\Location;
 use Modules\Listing\Services\ListingService;
-use Modules\Masterplan\Services\MasterplanService;
 use Modules\Settings\Settings;
 
 /**
- * Sample content: the standard types, features and locations, one listing per type, four masterplans with layout images and
- * plots, ticker items, a video and contact settings. Runs only while there
+ * Sample content: the standard types, features and locations, one listing per type, ticker items, a video and
+ * contact settings, then the Dhaka Icon City plot map and brochure (ProjectSeeder). Runs only while there
  * are no listings, so it never touches real data.
  */
 class DemoSeeder extends Seeder
 {
-    public function run(ListingService $listings, MasterplanService $masterplans): void
+    public function run(ListingService $listings): void
     {
         $this->call([ListingTypeSeeder::class, FeatureSeeder::class, LocationSeeder::class]);
         if (Listing::query()->exists()) {
@@ -78,38 +77,7 @@ class DemoSeeder extends Seeder
         }
         Video::query()->create(['title' => 'Project walkthrough', 'url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'sort_order' => 0]);
 
-        // Four schematic SVG layouts, one per quadrant of a real Dhaka project
-        // map, in which every <g class="plan-plot"> is a plot; details for each
-        // are filled in here the way the admin's builder would.
-        $quadrants = [
-            'nw' => 'Royal City Phase 1 — North West',
-            'ne' => 'Royal City Phase 1 — North East',
-            'sw' => 'Royal City Phase 1 — South West',
-            'se' => 'Royal City Phase 1 — South East',
-        ];
-        $first = null;
-        foreach ($quadrants as $file => $name) {
-            $masterplan = $masterplans->create(
-                ['name' => $name, 'description' => 'Demo layout — replace it and the plot details in the admin.', 'published' => true],
-                file_get_contents(__DIR__."/assets/layouts/{$file}.svg"),
-            );
-            $first ??= $masterplan;
-
-            $plots = [];
-            foreach ($masterplan->layout_keys as $i => $key) {
-                $plots[] = [
-                    'svg_key' => $key,
-                    'number' => strtoupper($key),
-                    'size' => ['3 katha', '5 katha', '2.5 katha'][$i % 3],
-                    'price' => $i % 4 === 3 ? '' : '৳ 35 Lakh / katha',
-                    'position' => 'Facing '.['north', 'east', 'south', 'west'][$i % 4],
-                    'status' => ['available', 'available', 'booked', 'available', 'sold'][$i % 5],
-                ];
-            }
-            $masterplans->savePlots($masterplan, $plots);
-        }
-
-        // The plot listing is a development on this map, so its card shows availability.
-        Listing::query()->where('type', 'plot')->update(['masterplan_id' => $first->id]);
+        // The Dhaka Icon City plot map (one canvas) and its brochure, on the plot listing.
+        $this->call(ProjectSeeder::class);
     }
 }
