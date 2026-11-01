@@ -58,7 +58,7 @@
     @php($floatWa = $whatsapp && ($settings['float_whatsapp'] ?? '1') !== '0')
     @php($floatConsult = $consultOn && ($settings['float_consult'] ?? '1') !== '0')
 
-    @yield('ticker')
+    @include('site::partials.offer')
 
     <header class="sticky top-0 z-40 border-b border-line bg-surface">
       <div class="container-x flex h-16 items-center gap-4 lg:h-[72px] lg:gap-4 xl:gap-8">

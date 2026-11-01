@@ -77,6 +77,8 @@ class DemoSeeder extends Seeder
         }
         Video::query()->create(['title' => 'Project walkthrough', 'url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'sort_order' => 0]);
 
+        $this->call(OfferSeeder::class);
+
         // The Dhaka Icon City plot map (one canvas) and its brochure, on the plot listing.
         $this->call(ProjectSeeder::class);
     }

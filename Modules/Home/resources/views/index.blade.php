@@ -1,35 +1,5 @@
 @extends('site::layouts.app')
 
-{{-- FR-HOME-003: one announcement at a time, above the header; hidden when there are none --}}
-@if ($ticker->count())
-@section('ticker')
-@php($many = $ticker->count() > 1)
-<div data-ticker class="ticker relative overflow-hidden bg-ink-950 text-white" role="region" aria-roledescription="carousel" aria-label="{{ __('site::layout.ticker_label') }}">
-  <span class="ticker-sheen" aria-hidden="true"></span>
-  <div class="container-x relative flex h-12 items-center gap-2.5 text-[13px] font-medium sm:h-10 sm:gap-4">
-    <span class="ticker-badge"><span class="ticker-dot" aria-hidden="true"></span><span class="ticker-badge-label">{{ __('site::layout.ticker_label') }}</span></span>
-    <div class="relative h-full min-w-0 flex-1 overflow-hidden" data-ticker-stage>
-      @foreach ($ticker as $i => $item)
-        <div class="ticker-item" @if ($i === 0) data-on @endif data-ticker-item @if ($many) role="group" aria-roledescription="slide" aria-label="{{ $i + 1 }} / {{ $ticker->count() }}" @endif>
-          @if ($item->link)<a href="{{ $item->link }}" class="ticker-link"><span class="ticker-text">{{ $item->text }}</span> <span class="ticker-arrow" aria-hidden="true">@include('site::partials.icon', ['name' => 'arrow', 'class' => 'size-3.5'])</span></a>@else<span class="ticker-text">{{ $item->text }}</span>@endif
-        </div>
-      @endforeach
-    </div>
-    @if ($many)
-      <div class="flex items-center gap-1">
-        <button type="button" data-ticker-prev aria-label="{{ __('site::layout.ticker_prev') }}" class="ticker-nav ticker-step">@include('site::partials.icon', ['name' => 'chevron-left', 'class' => 'size-4'])</button>
-        <div class="ticker-dots" role="group">
-          @foreach ($ticker as $i => $item)<button type="button" data-ticker-dot="{{ $i }}" aria-label="{{ __('site::layout.ticker_go', ['n' => $i + 1]) }}" @if ($i === 0) aria-current="true" @endif class="ticker-pip"><span></span></button>@endforeach
-        </div>
-        <button type="button" data-ticker-next aria-label="{{ __('site::layout.ticker_next') }}" class="ticker-nav ticker-step">@include('site::partials.icon', ['name' => 'chevron-right', 'class' => 'size-4'])</button>
-      </div>
-    @endif
-    <button type="button" data-ticker-dismiss aria-label="{{ __('site::layout.dismiss') }}" class="ticker-nav">@include('site::partials.icon', ['name' => 'x', 'class' => 'size-4'])</button>
-  </div>
-</div>
-@endsection
-@endif
-
 @section('content')
 @php($asset = fn ($p) => \Modules\Site\Site::asset($p))
 @php($stats = \Modules\Site\Site::list('hero_stats'))

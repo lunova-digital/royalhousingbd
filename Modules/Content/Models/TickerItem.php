@@ -11,7 +11,7 @@ class TickerItem extends Model
     use HasTranslations;
 
     /** @var list<string> */
-    public static array $translatable = ['text'];
+    public static array $translatable = ['text', 'title', 'details', 'button_text'];
 
     public static function translationGroup(): string
     {
@@ -22,6 +22,6 @@ class TickerItem extends Model
 
     protected function casts(): array
     {
-        return ['active' => 'boolean'];
+        return ['active' => 'boolean', 'popup' => 'boolean'];
     }
 }

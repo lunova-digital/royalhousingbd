@@ -4,7 +4,6 @@ namespace Modules\Home\Http\Controllers;
 
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Response;
-use Modules\Content\Models\TickerItem;
 use Modules\Content\Models\Video;
 use Modules\Listing\Models\Listing;
 use Modules\Listing\Models\ListingType;
@@ -23,7 +22,6 @@ class HomeController
         return view('home::index', Site::page(['nav' => 'home'], [
             'featured' => $this->listings->featured(),
             'latest' => Listing::query()->with('images')->published()->orderByDesc('id')->limit(8)->get()->all(),
-            'ticker' => TickerItem::query()->where('active', true)->orderBy('sort_order')->orderBy('id')->get(),
             'videos' => Video::query()->orderBy('sort_order')->orderBy('id')->get(),
             'maps' => Masterplan::query()->with('plots:id,masterplan_id,status')->published()->orderBy('id')->get(),
         ]));

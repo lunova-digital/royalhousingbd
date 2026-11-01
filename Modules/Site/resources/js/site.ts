@@ -201,7 +201,7 @@ for (const opener of document.querySelectorAll<HTMLElement>('[data-open-dialog]'
     target.querySelector<HTMLElement>('[data-autofocus]')?.focus()
   })
 }
-for (const dialog of document.querySelectorAll<HTMLDialogElement>('dialog')) {
+for (const dialog of document.querySelectorAll<HTMLDialogElement>('dialog:not([data-offer])')) {
   dialog.addEventListener('click', (event) => {
     const el = event.target as HTMLElement
     if (el === dialog || el.closest('[data-dialog-close]')) dialog.close()
@@ -242,7 +242,7 @@ if (chooser) {
 const ticker = document.querySelector<HTMLElement>('[data-ticker]')
 if (ticker) {
   try {
-    if (sessionStorage.getItem('ticker-dismissed')) ticker.remove()
+    if (sessionStorage.getItem('ticker-dismissed')) (ticker.closest('[data-ticker-wrap]') ?? ticker).remove()
   } catch {
     /* storage blocked: keep it */
   }
@@ -324,12 +324,88 @@ if (ticker) {
     restart()
   }
   ticker.querySelector('[data-ticker-dismiss]')?.addEventListener('click', () => {
-    ticker.remove()
+    ;(ticker.closest('[data-ticker-wrap]') ?? ticker).remove()
     try {
       sessionStorage.setItem('ticker-dismissed', '1')
     } catch {
       /* ignore */
     }
+  })
+}
+
+// The offer pop-up: opens once per offer on a visitor's first visit, then flies up into the top bar, which opens to receive it.
+const offer = document.querySelector<HTMLDialogElement>('[data-offer]')
+const offerWrap = document.querySelector<HTMLElement>('[data-ticker-wrap]')
+if (offer && offerWrap) {
+  const key = offer.dataset.offerKey ?? ''
+  const motionOk = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const reveal = () => offerWrap.removeAttribute('data-await')
+  const remember = () => {
+    try {
+      localStorage.setItem('rh-offer', key)
+    } catch {
+      /* storage blocked: it may show again next visit */
+    }
+  }
+  let seen = false
+  try {
+    seen = localStorage.getItem('rh-offer') === key
+  } catch {
+    /* ignore */
+  }
+  if (seen || typeof offer.showModal !== 'function') reveal()
+  else {
+    window.setTimeout(() => {
+      if (document.querySelector('dialog[open]')) return reveal()
+      offer.showModal()
+      offer.querySelector<HTMLElement>('.offer-actions a, .offer-actions button')?.focus({ preventScroll: true })
+    }, 900)
+  }
+
+  let leaving = false
+  const dismiss = () => {
+    remember()
+    if (!offer.open || leaving) return
+    leaving = true
+    if (!motionOk) {
+      offer.close()
+      return reveal()
+    }
+    const r = offer.getBoundingClientRect()
+    const dx = window.innerWidth / 2 - (r.left + r.width / 2)
+    const dy = 26 - (r.top + r.height / 2)
+    offer.classList.add('is-closing')
+    offer.animate(
+      [
+        { transform: 'none', opacity: 1 },
+        { transform: `translate(${dx}px, ${dy}px) scale(0.12)`, opacity: 0 },
+      ],
+      { duration: 560, easing: 'cubic-bezier(0.55, 0, 0.8, 0.4)', fill: 'forwards' },
+    ).finished.then(
+      () => {
+        offer.close()
+        for (const a of offer.getAnimations()) a.cancel()
+        offer.classList.remove('is-closing')
+        leaving = false
+      },
+      () => offer.close(),
+    )
+    window.setTimeout(reveal, 300)
+  }
+  for (const el of offer.querySelectorAll<HTMLElement>('[data-offer-close]')) {
+    // A link to the offer just remembers it; the page is leaving anyway.
+    el.addEventListener('click', () => (el.hasAttribute('href') ? remember() : dismiss()))
+  }
+  offer.addEventListener('cancel', (event) => {
+    event.preventDefault()
+    dismiss()
+  })
+  offer.addEventListener('click', (event) => {
+    if (event.target === offer) dismiss()
+  })
+  offer.addEventListener('close', () => {
+    remember()
+    reveal()
   })
 }
 
