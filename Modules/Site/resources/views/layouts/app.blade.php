@@ -136,7 +136,7 @@
             <h2 class="text-xs font-semibold uppercase tracking-[0.12em] text-fg">{{ __('site::layout.company') }}</h2>
             <ul class="mt-4 space-y-2.5 text-sm">
               <li><a href="/about" class="text-muted-fg hover:text-fg">{{ __('site::layout.about_us') }}</a></li>
-              <li><a href="/about#team" class="text-muted-fg hover:text-fg">{{ __('site::common.our_team') }}</a></li>
+              @if (\Modules\Site\Site::showTeam())<li><a href="/about#team" class="text-muted-fg hover:text-fg">{{ __('site::common.our_team') }}</a></li>@endif
               <li><a href="/gallery" class="text-muted-fg hover:text-fg">{{ __('site::common.gallery') }}</a></li>
               <li><a href="/contact" class="text-muted-fg hover:text-fg">{{ __('site::common.contact_us') }}</a></li>
             </ul>

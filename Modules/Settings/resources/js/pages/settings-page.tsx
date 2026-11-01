@@ -170,8 +170,11 @@ export function SettingsPage() {
                 </CardContent>
               </Card>
               <Card>
-                <CardHeader><CardTitle>Team</CardTitle><CardDescription>Leaders appear in the large cards; everyone else under "Our Team".</CardDescription></CardHeader>
-                <CardContent>
+                <CardHeader><CardTitle>Team</CardTitle><CardDescription>Leaders appear in the large cards; everyone else under "Our Team". The section is hidden on the About page (and in the footer) until you turn it on and add at least one member.</CardDescription></CardHeader>
+                <CardContent className="grid gap-4">
+                  <label className="flex items-center gap-3 text-sm">
+                    <Switch checked={(form.show_team ?? '0') === '1'} onCheckedChange={(on) => set('show_team', on ? '1' : '0')} /> Show the team and leadership on the About page
+                  </label>
                   <JsonList<{ name: string; role: string; photo: string; leader: boolean }> value={form.team_members ?? '[]'} onChange={(v) => set('team_members', v)} empty={{ name: '', role: '', photo: '', leader: false }} addLabel="Add member"
                     render={(item, setItem) => (
                       <div className="grid flex-1 gap-3 sm:grid-cols-[1fr_1fr_auto]">

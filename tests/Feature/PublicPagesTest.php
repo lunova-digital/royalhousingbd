@@ -162,4 +162,21 @@ class PublicPagesTest extends TestCase
         $this->getJson('/projects/suggest?q=duplex&budget=0-5000000')->assertOk()->assertJsonCount(0, 'listings');
         $this->getJson('/projects/suggest?q=c')->assertOk()->assertExactJson(['listings' => [], 'areas' => []]);
     }
+
+    public function test_team_section_is_off_until_the_client_turns_it_on(): void
+    {
+        // The demo has team members, but the section is hidden by default (page and footer link).
+        $this->get('/about')->assertOk()->assertDontSee('id="team"', false)->assertDontSee('Tanjim Islam');
+        $this->get('/')->assertOk()->assertDontSee('href="/about#team"', false);
+
+        // On, with members: leadership cards and the footer link appear.
+        Settings::save(['show_team' => '1']);
+        $this->get('/about')->assertOk()->assertSee('id="team"', false)->assertSee('Tanjim Islam');
+        $this->get('/')->assertOk()->assertSee('href="/about#team"', false);
+
+        // On, but nobody added: still hidden.
+        Settings::save(['team_members' => '[]']);
+        $this->get('/about')->assertOk()->assertDontSee('id="team"', false);
+        $this->get('/')->assertOk()->assertDontSee('href="/about#team"', false);
+    }
 }

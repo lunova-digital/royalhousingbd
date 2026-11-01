@@ -29,7 +29,7 @@ class Settings
         'float_whatsapp', 'float_consult',
         // The site's colour theme (emerald | onyx | navy); ?theme=… previews the others for the client.
         'theme_default',
-        'about_title', 'about_story', 'about_stats', 'team_members', 'partners',
+        'about_title', 'about_story', 'about_stats', 'show_team', 'team_members', 'partners',
         // Legal pages
         'privacy_text', 'terms_text',
         // Free consultation availability (Modules\Consultation\Availability holds the defaults)
@@ -53,6 +53,7 @@ class Settings
         'about_title' => 'Building Dreams Into Reality',
         'about_story' => "Royal Housing BD was founded with a vision to bring transparency, quality and innovation to property development in Bangladesh.\n\nWe have delivered residential plots and flats to families across Dhaka, and our interactive masterplan lets you pick your plot with confidence.",
         'about_stats' => '[{"value":"150+","label":"Projects delivered"},{"value":"5000+","label":"Happy families"},{"value":"14+","label":"Years experience"},{"value":"100%","label":"Legal compliance"}]',
+        'show_team' => '0', // the team section stays off until the client turns it on
         'team_members' => '[]',
         'partners' => '[]',
         'privacy_text' => '',
