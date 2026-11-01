@@ -67,10 +67,10 @@ class Settings
         return is_array($decoded) ? array_values(array_filter($decoded, 'is_array')) : [];
     }
 
-    /** @return array<string, string> every setting merged over the defaults */
+    /** @return array<string, string> every known key: empty, then the defaults, then what the admin saved (a fresh database never lacks a key; the consult_* keys stay unset because Consultation\Availability owns their defaults) */
     public static function all(): array
     {
-        return array_merge(self::DEFAULTS, Setting::query()->pluck('value', 'key')->all());
+        return array_merge(array_fill_keys(array_filter(self::KEYS, fn (string $key) => ! str_starts_with($key, 'consult_')), ''), self::DEFAULTS, Setting::query()->pluck('value', 'key')->all());
     }
 
     /** Upsert the allowed keys present in $values; unknown keys are ignored. */

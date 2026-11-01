@@ -88,7 +88,7 @@ class Site
     {
         $s = self::settings();
         $siteName = $s['site_name'];
-        $title = ! empty($meta['title']) ? "{$meta['title']} | {$siteName}" : ($s['meta_title'] ?: $siteName);
+        $title = ! empty($meta['title']) ? "{$meta['title']} | {$siteName}" : (($s['meta_title'] ?? '') ?: $siteName);
         $image = $meta['image'] ?? '' ?: ($s['og_image'] ?? '');
         if ($image !== '' && ! str_starts_with($image, 'http')) {
             $image = self::baseUrl().self::asset($image);
