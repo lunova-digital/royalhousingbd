@@ -34,10 +34,10 @@
 
 {{-- 2. Hero --}}
 <section class="container-x hero-glow pt-4 sm:pt-6">
-  <div data-hero class="relative isolate flex min-h-[560px] flex-col justify-end overflow-hidden rounded-3xl bg-ink-950 text-white">
-    <div class="hero-par absolute -inset-x-0 -top-6 -bottom-16 -z-20"><img src="{{ $heroImg }}" @if ($heroSet) srcset="{{ $heroSet }}" sizes="(min-width: 1280px) 1200px, 100vw" @endif alt="" width="1600" height="900" fetchpriority="high" class="hero-bg size-full object-cover" /></div>
-    <div class="absolute inset-0 -z-10 bg-gradient-to-r from-ink-950/90 via-ink-950/60 to-ink-950/10"></div>
-    <div class="absolute inset-0 -z-10 bg-gradient-to-t from-ink-950/70 via-transparent to-transparent"></div>
+  <div data-hero class="relative isolate z-10 flex min-h-[560px] flex-col justify-end rounded-3xl bg-ink-950 text-white">
+    <div class="absolute inset-0 -z-10 overflow-hidden rounded-3xl"><div class="hero-par absolute -inset-x-0 -top-6 -bottom-16"><img src="{{ $heroImg }}" @if ($heroSet) srcset="{{ $heroSet }}" sizes="(min-width: 1280px) 1200px, 100vw" @endif alt="" width="1600" height="900" fetchpriority="high" class="hero-bg size-full object-cover" /></div>
+    <div class="absolute inset-0 bg-gradient-to-r from-ink-950/90 via-ink-950/60 to-ink-950/10"></div>
+    <div class="absolute inset-0 bg-gradient-to-t from-ink-950/70 via-transparent to-transparent"></div></div>
     <div class="on-dark px-5 pt-14 pb-6 sm:px-10 sm:pb-8 lg:px-14 lg:pt-16 lg:pb-10">
       @if ($settings['hero_badge'] ?? '')<p class="eyebrow !text-accent">{{ $settings['hero_badge'] }}</p>@endif
       <h1 class="mt-3 max-w-2xl font-display text-[38px] leading-[1.06] text-balance sm:text-[50px] lg:text-[60px]">{!! \Modules\Site\Site::emphasis($settings['hero_title']) !!}</h1>

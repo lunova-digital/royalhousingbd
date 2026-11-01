@@ -22,6 +22,15 @@ final class Price
         10 * self::CRORE, 15 * self::CRORE, 20 * self::CRORE, 30 * self::CRORE, 50 * self::CRORE, 75 * self::CRORE, self::MAX,
     ];
 
+    /** The quick budget choices of the search bar: [min, max] in Taka, 0 = open. */
+    public const RANGES = [
+        [0, 30 * self::LAKH],
+        [30 * self::LAKH, 75 * self::LAKH],
+        [75 * self::LAKH, 150 * self::LAKH],
+        [150 * self::LAKH, 3 * self::CRORE],
+        [3 * self::CRORE, 0],
+    ];
+
     private const UNITS = [
         'crore' => self::CRORE, 'crores' => self::CRORE, 'cr' => self::CRORE, 'koti' => self::CRORE, 'কোটি' => self::CRORE,
         'lakh' => self::LAKH, 'lakhs' => self::LAKH, 'lac' => self::LAKH, 'lacs' => self::LAKH, 'lk' => self::LAKH, 'লাখ' => self::LAKH, 'লক্ষ' => self::LAKH,
@@ -79,6 +88,27 @@ final class Price
         $value = is_numeric($value) ? (int) $value : 0;
 
         return max(0, min(self::MAX, $value));
+    }
+
+    /** The "min-max" a search-bar budget choice sends, e.g. "0-3000000"; null for anything else. */
+    public static function parseRange(mixed $value): ?array
+    {
+        if (! is_string($value) || ! preg_match('/^(\d+)-(\d+)$/', $value, $m)) {
+            return null;
+        }
+        [$min, $max] = [self::bound($m[1]), self::bound($m[2])];
+
+        return $min > 0 || $max > 0 ? [$min, $max] : null;
+    }
+
+    /** "up to ৳ 30 Lakh", "৳ 30 Lakh – ৳ 75 Lakh", "from ৳ 3 Crore" */
+    public static function rangeLabel(int $min, int $max): string
+    {
+        return match (true) {
+            $min > 0 && $max > 0 => __('listing::index.budget_between', ['min' => self::format($min), 'max' => self::format($max)]),
+            $min > 0 => __('listing::index.budget_from', ['min' => self::format($min)]),
+            default => __('listing::index.budget_up_to', ['max' => self::format($max)]),
+        };
     }
 
     private static function number(float $n): string

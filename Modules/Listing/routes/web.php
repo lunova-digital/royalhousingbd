@@ -5,6 +5,7 @@ use Modules\Listing\Http\Controllers\ListingPages;
 
 /** @var Router $router */
 $router->get('/projects', [ListingPages::class, 'index']);
+$router->get('/projects/suggest', [ListingPages::class, 'suggest']);
 $router->redirect('/listings', '/projects');
 
 // The 1200x630 link preview of a listing (Open Graph / Twitter), generated on first request and cached.

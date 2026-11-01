@@ -252,6 +252,16 @@ details[open] .faq-minus { display: block; }
     .chooser { inset: auto 24px 92px auto; width: 340px; border-radius: 20px; border: 1px solid var(--color-line); }
     .chooser[open] { animation: fade-in 0.15s ease-out; }
   }
+  .suggest { @apply absolute inset-x-0 top-full z-50 mt-2 max-h-[min(24rem,60svh)] overflow-y-auto rounded-2xl border border-line bg-surface p-1.5 text-left text-fg shadow-2xl; }
+  .suggest[hidden] { display: none; }
+  .suggest-head { @apply px-3 pt-2 pb-1 text-xs font-semibold tracking-wide text-muted-fg uppercase; }
+  .suggest-item { @apply flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm text-fg; }
+  .suggest-item:hover, .suggest-item[aria-selected='true'] { @apply bg-fill; }
+  .suggest-item img { @apply size-10 shrink-0 rounded-lg object-cover; }
+  .suggest-title { @apply block truncate font-medium; }
+  .suggest-meta { @apply block truncate text-xs text-muted-fg; }
+  .suggest-all { @apply font-semibold text-action; }
+  .suggest-none { @apply px-3 py-3 text-sm text-muted-fg; }
   .search-dialog { @apply m-auto mt-[12svh] w-[min(100%-1.5rem,40rem)] rounded-3xl border border-line bg-surface p-0 text-fg shadow-2xl; }
   .search-dialog::backdrop { background: rgb(var(--primary-rgb) / 0.5); }
   .video-dialog { @apply m-auto w-[min(100%-1.5rem,56rem)] rounded-3xl border-0 bg-ink-950 p-3 text-white shadow-2xl; }
