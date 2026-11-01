@@ -264,6 +264,17 @@ class Site
         return TickerItem::query()->where('active', true)->orderBy('sort_order')->orderBy('id')->get();
     }
 
+    /** The Android app, when its file is on the server. The file ships in resources/app; /app/download serves it. */
+    public static function app(): ?array
+    {
+        $path = resource_path('app/royal-housing-bd.apk');
+        if (! is_file($path)) {
+            return null;
+        }
+
+        return ['url' => '/app/download', 'name' => 'Royal-Housing-BD.apk', 'path' => $path, 'version' => '1.0', 'android' => '8.0', 'size' => Number::fileSize((int) filesize($path), 1), 'sha256' => hash_file('sha256', $path)];
+    }
+
     /**
      * The project brochures (PDF), found through the listings: a map's brochure is the one on a published listing that sits on that map.
      *

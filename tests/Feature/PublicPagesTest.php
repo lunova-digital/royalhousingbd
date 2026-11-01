@@ -179,4 +179,25 @@ class PublicPagesTest extends TestCase
         $this->get('/about')->assertOk()->assertDontSee('id="team"', false);
         $this->get('/')->assertOk()->assertDontSee('href="/about#team"', false);
     }
+
+    public function test_the_android_app_is_downloadable_and_promoted_before_and_in_the_footer(): void
+    {
+        $file = resource_path('app/royal-housing-bd.apk');
+        $this->assertFileExists($file);
+
+        $download = $this->get('/app/download')->assertOk()->assertHeader('Content-Type', 'application/vnd.android.package-archive');
+        $this->assertStringContainsString('Royal-Housing-BD.apk', $download->headers->get('Content-Disposition'));
+        $this->assertSame(hash_file('sha256', $file), hash('sha256', $download->streamedContent()));
+
+        foreach (['/', '/about', '/projects'] as $path) {
+            $page = $this->get($path)->assertOk()->assertSee('Royal Housing BD, now on your phone')->assertSee('Download for Android')
+                ->assertSee('download="Royal-Housing-BD.apk"', false)->assertSee('Get the Android app')->assertSee('href="/app"', false);
+            // The band comes before the footer; the footer has its own button and link
+            $html = $page->getContent();
+            $this->assertLessThan(strpos($html, '<footer'), strpos($html, 'id="app-promo-title"'));
+            $this->assertGreaterThan(strpos($html, '<footer'), strrpos($html, 'Get the Android app'));
+        }
+        $this->get('/app')->assertOk()->assertSee('Royal Housing BD for Android')->assertSee('Install in three steps')->assertSee(hash_file('sha256', $file))->assertSee('Android 8.0 or newer');
+        $this->get('/app?lang=bn')->assertOk()->assertSee('তিন ধাপে ইনস্টল');
+    }
 }

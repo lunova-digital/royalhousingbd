@@ -597,3 +597,33 @@ a.notif-item:hover .notif-go { transform: translateX(3px); color: var(--color-fg
 @keyframes notif-pop { from { opacity: 0; transform: translateY(-6px) scale(0.98); } to { opacity: 1; transform: none; } }
 @keyframes notif-ring { 0%, 100% { transform: rotate(0); } 15% { transform: rotate(14deg); } 30% { transform: rotate(-12deg); } 45% { transform: rotate(8deg); } 60% { transform: rotate(-5deg); } 75% { transform: rotate(2deg); } }
 @media (prefers-reduced-motion: reduce) { .notif-badge, .notif-bell[data-unread] .notif-bell-icon, .notif-dialog[open] { animation: none; } }
+
+/* ---- The Android app: the promo band before the footer, the download badge, a small animated phone ---- */
+.app-promo { position: relative; display: grid; gap: 2rem; align-items: center; overflow: hidden; border: 1px solid var(--color-line); border-radius: 28px; background: radial-gradient(60% 120% at 100% 0%, rgb(var(--accent-rgb) / 0.22), transparent 65%), var(--color-fill); padding: 1.75rem 1.5rem 0; }
+.app-copy { position: relative; z-index: 1; }
+.app-badge { display: inline-flex; align-items: center; gap: 0.85rem; border-radius: 1rem; background: var(--color-ink-950); padding: 0.7rem 1.1rem; color: #fff; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12) inset, 0 8px 22px rgb(0 0 0 / 0.18); transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s; }
+.app-badge:hover, .app-badge:focus-visible { transform: translateY(-2px); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.25) inset, 0 12px 28px rgb(0 0 0 / 0.25); }
+.app-badge:active { transform: scale(0.98); }
+.app-badge-sm { gap: 0.55rem; border-radius: 9999px; padding: 0.55rem 1rem; font-size: 0.875rem; font-weight: 600; background: rgb(255 255 255 / 0.1); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.28) inset; }
+.app-visual { display: flex; justify-content: center; align-self: end; }
+.app-phone { position: relative; width: 11.5rem; height: 13rem; margin-bottom: -2.5rem; border: 6px solid var(--color-ink-950); border-bottom: 0; border-radius: 2rem 2rem 0 0; background: var(--color-surface); box-shadow: 0 20px 50px rgb(0 0 0 / 0.25); animation: app-float 6s ease-in-out infinite; }
+.app-phone::before { content: ''; position: absolute; top: 0.45rem; left: 50%; width: 3rem; height: 0.4rem; transform: translateX(-50%); border-radius: 9999px; background: var(--color-ink-950); }
+.app-screen { display: grid; gap: 0.5rem; padding: 1.4rem 0.7rem 0; }
+.app-screen > span { display: block; }
+.app-bar { display: flex; align-items: center; justify-content: space-between; }
+.app-bar i { width: 2.2rem; height: 0.5rem; border-radius: 9999px; background: var(--color-line); }
+.app-bar b { width: 0.9rem; height: 0.9rem; border-radius: 9999px; background: #dc2626; }
+.app-hero { height: 3.6rem; border-radius: 0.8rem; background: linear-gradient(135deg, var(--color-ink-950), var(--color-accent)); }
+.app-chips { display: flex; gap: 0.3rem; }
+.app-chips i { height: 0.9rem; flex: 1; border-radius: 9999px; background: var(--color-fill); }
+.app-chips i:first-child { background: var(--color-action); }
+.app-card { display: flex; gap: 0.45rem; border: 1px solid var(--color-line); border-radius: 0.7rem; padding: 0.4rem; }
+.app-card i { width: 2rem; height: 1.6rem; flex: none; border-radius: 0.4rem; background: var(--color-fill); }
+.app-card b { align-self: center; width: 100%; height: 0.45rem; border-radius: 9999px; background: var(--color-line); }
+@keyframes app-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@media (min-width: 768px) {
+  .app-promo { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); padding: 2.5rem 3rem 0; }
+  .app-promo .app-copy { padding-bottom: 2.5rem; }
+  .app-phone { width: 13rem; height: 15rem; }
+}
+@media (prefers-reduced-motion: reduce) { .app-phone { animation: none; } }
