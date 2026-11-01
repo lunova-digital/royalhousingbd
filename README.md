@@ -161,8 +161,8 @@ tests/Feature/           cross-module tests: public pages + admin API
 ## Offers
 
 Admin → Homepage → Offers. Every active line rotates in the bar at the top of every page. One line can also be the
-**offer pop-up**: a centered modal shown once per visitor on their first visit (and again whenever the offer is edited);
-when it is closed it flies up into the bar. Its picture must be **16:9** (at least 1280×720, 1920×1080 ideal): the admin
+**offer pop-up**: a centered modal that opens on the home page at every visit, unless the visitor ticked "Don't show
+this again" (remembered in their browser until the offer is edited); when it is closed it flies up into the bar. Its picture must be **16:9** (at least 1280×720, 1920×1080 ideal): the admin
 refuses other shapes, and the server checks again. Without a picture the pop-up shows a plain header; without a link its
 button opens WhatsApp with the offer in the message. The starter offer comes from `OfferSeeder` (deploy hook), which
 uses `database/seeders/assets/offer/offer-default.webp` as its picture when that file exists.

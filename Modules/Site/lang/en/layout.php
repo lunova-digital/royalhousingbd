@@ -47,6 +47,7 @@ return [
     'offer_close' => 'Close offer',
     'offer_cta' => 'View offer',
     'offer_wa' => 'Chat on WhatsApp',
+    'offer_never' => 'Don\'t show this again',
     'offer_later' => 'Maybe later',
     'offer_wa_message' => "Hello, I'd like to know more about your offer: :offer",
     'dismiss' => 'Dismiss announcement',

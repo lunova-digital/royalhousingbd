@@ -2,7 +2,8 @@
 @php($offers = \Modules\Site\Site::offers())
 @if ($offers->count())
 @php($many = $offers->count() > 1)
-@php($popup = $offers->firstWhere('popup', true))
+{{-- The pop-up opens on the home page, every visit, unless the visitor ticked "don't show this again" --}}
+@php($popup = request()->is('/') ? $offers->firstWhere('popup', true) : null)
 <div class="ticker-wrap" data-ticker-wrap @if ($popup) data-await @endif>
 <div data-ticker class="ticker relative overflow-hidden bg-ink-950 text-white" role="region" aria-roledescription="carousel" aria-label="{{ __('site::layout.ticker_label') }}">
   <div class="container-x relative flex h-12 items-center gap-2.5 text-[13px] font-medium sm:h-10 sm:gap-4">
@@ -32,8 +33,8 @@
 @php($title = $popup->title ?: $popup->text)
 @php($key = $popup->id.'-'.$popup->updated_at->timestamp)
 @php($wa = preg_replace('/\D+/', '', (string) ($settings['whatsapp_number'] ?? '')) !== '' ? \Modules\Site\Site::whatsapp($settings, __('site::layout.offer_wa_message', ['offer' => $title])) : '')
-{{-- Returning visitors who already saw this offer get the bar straight away, before the page paints --}}
-<script>try{if(localStorage.getItem('rh-offer')==='{{ $key }}')document.querySelector('[data-ticker-wrap]').removeAttribute('data-await')}catch(e){}</script>
+{{-- A visitor who opted out of this offer gets the bar straight away, before the page paints --}}
+<script>try{if(localStorage.getItem('rh-offer-off')==='{{ $key }}')document.querySelector('[data-ticker-wrap]').removeAttribute('data-await')}catch(e){}</script>
 <dialog class="offer-dialog" data-offer data-offer-key="{{ $key }}" aria-labelledby="offer-title">
   <button type="button" data-offer-close aria-label="{{ __('site::layout.offer_close') }}" class="offer-x">@include('site::partials.icon', ['name' => 'x', 'class' => 'size-5'])</button>
   @if ($popup->image)
@@ -53,6 +54,7 @@
       @endif
       <button type="button" data-offer-close class="offer-later">{{ __('site::layout.offer_later') }}</button>
     </div>
+    <label class="offer-never"><input type="checkbox" data-offer-never /> {{ __('site::layout.offer_never') }}</label>
   </div>
 </dialog>
 @endif

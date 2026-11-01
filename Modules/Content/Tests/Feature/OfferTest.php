@@ -22,18 +22,23 @@ class OfferTest extends TestCase
         return $this->actingAs(User::factory()->create(['email' => 'admin@example.com']));
     }
 
-    public function test_the_demo_has_a_first_visit_offer_and_the_bar_on_every_page(): void
+    public function test_the_demo_offer_opens_on_the_home_page_and_the_bar_is_on_every_page(): void
     {
         Storage::fake('public');
         $this->seed(DemoSeeder::class);
 
-        foreach (['/', '/about', '/projects'] as $path) {
-            $this->get($path)->assertOk()->assertSee('data-ticker-wrap', false)->assertSee('data-await', false)
-                ->assertSee('class="offer-dialog"', false)->assertSee('New plots released in Block C')->assertSee('See available plots')
-                ->assertSee('Maybe later');
+        // Home: the pop-up (every visit), with the way out, and the bar waiting for it
+        $this->get('/')->assertOk()->assertSee('data-ticker-wrap', false)->assertSee('data-await', false)
+            ->assertSee('class="offer-dialog"', false)->assertSee('New plots released in Block C')->assertSee('See available plots')
+            ->assertSee('Maybe later')->assertSee('data-offer-never', false)->assertSee('Don&#039;t show this again', false)
+            ->assertSee('href="/plot" data-offer-close', false);
+        $this->get('/?lang=bn')->assertOk()->assertSee('এটি আর দেখাবেন না');
+
+        // Other pages: just the bar, ready at once
+        foreach (['/about', '/projects'] as $path) {
+            $this->get($path)->assertOk()->assertSee('data-ticker-wrap', false)->assertSee('New plots released in Block C')
+                ->assertDontSee('offer-dialog', false)->assertDontSee('data-await', false);
         }
-        // The offer links to /plot, so the button goes there
-        $this->get('/')->assertSee('href="/plot" data-offer-close', false);
     }
 
     public function test_without_a_popup_there_is_only_the_bar_and_without_announcements_nothing(): void

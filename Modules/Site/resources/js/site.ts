@@ -320,27 +320,30 @@ if (ticker) {
   })
 }
 
-// The offer pop-up: opens once per offer on a visitor's first visit, then flies up into the top bar, which opens to receive it.
+// The offer pop-up: opens on every visit to the home page unless the visitor ticked "don't show this again" (kept per offer).
+// When it closes it flies up into the top bar, which opens to receive it.
 const offer = document.querySelector<HTMLDialogElement>('[data-offer]')
 const offerWrap = document.querySelector<HTMLElement>('[data-ticker-wrap]')
 if (offer && offerWrap) {
   const key = offer.dataset.offerKey ?? ''
   const motionOk = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const never = offer.querySelector<HTMLInputElement>('[data-offer-never]')
   const reveal = () => offerWrap.removeAttribute('data-await')
   const remember = () => {
+    if (!never?.checked) return
     try {
-      localStorage.setItem('rh-offer', key)
+      localStorage.setItem('rh-offer-off', key)
     } catch {
-      /* storage blocked: it may show again next visit */
+      /* storage blocked: it will show again */
     }
   }
-  let seen = false
+  let optedOut = false
   try {
-    seen = localStorage.getItem('rh-offer') === key
+    optedOut = localStorage.getItem('rh-offer-off') === key
   } catch {
     /* ignore */
   }
-  if (seen || typeof offer.showModal !== 'function') reveal()
+  if (optedOut || typeof offer.showModal !== 'function') reveal()
   else {
     window.setTimeout(() => {
       if (document.querySelector('dialog[open]')) return reveal()
