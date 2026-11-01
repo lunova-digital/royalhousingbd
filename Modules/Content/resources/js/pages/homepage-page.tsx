@@ -25,11 +25,13 @@ export function HomepagePage() {
           <TabsTrigger value="hero">Hero</TabsTrigger>
           <TabsTrigger value="featured">Featured listings</TabsTrigger>
           <TabsTrigger value="ticker">Offers</TabsTrigger>
+          <TabsTrigger value="notices">Notifications</TabsTrigger>
           <TabsTrigger value="videos">Videos</TabsTrigger>
         </TabsList>
         <TabsContent value="hero"><HeroTab /></TabsContent>
         <TabsContent value="featured"><FeaturedTab /></TabsContent>
         <TabsContent value="ticker"><TickerTab /></TabsContent>
+        <TabsContent value="notices"><NoticesTab /></TabsContent>
         <TabsContent value="videos"><VideosTab /></TabsContent>
       </Tabs>
     </div>
@@ -281,6 +283,70 @@ function TickerTab() {
   )
 }
 
+// ------------------------------------------------------------ Notifications (the bell in the site header)
+
+interface Notice { id?: number; title: string; body: string; link: string; published: boolean; published_at?: string | null }
+
+function NoticesTab() {
+  const [items, setItems] = useState<Notice[] | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState<string | null>(null)
+
+  useEffect(() => {
+    api<{ items: Notice[] }>('/admin/notices').then(({ items }) => setItems(items ?? [])).catch(() => setItems([]))
+  }, [])
+
+  const save = async () => {
+    if (!items) return
+    setBusy(true)
+    setMessage(null)
+    try {
+      const res = await api<{ items: Notice[] }>('/admin/notices', { method: 'PUT', body: JSON.stringify({ items }) })
+      setItems(res.items ?? [])
+      setMessage('Saved.')
+    } catch (err) {
+      setMessage(err instanceof ApiError ? (Object.values(err.fieldErrors())[0] ?? err.message) : 'Could not save.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  if (!items) return <p className="text-muted-foreground text-sm">Loading…</p>
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Notifications</CardTitle>
+        <CardDescription>
+          The bell in the site header. Publishing a new notification shows a red number on the bell for every visitor, guests included; opening the bell marks them all as read. Newest first. Editing a published notification does not raise the number again, but unpublishing and publishing it again does.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="grid gap-3">
+        <EditableList
+          items={items}
+          onChange={setItems}
+          sortable={false}
+          addLabel="Add notification"
+          empty={{ title: '', body: '', link: '', published: true }}
+          render={(item, set) => (
+            <div className="grid w-full gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <Input className="min-w-48 flex-1" placeholder="Title" maxLength={120} value={item.title} onChange={(e) => set({ title: e.target.value })} />
+                <Input className="w-56" placeholder="Link (optional), e.g. /plot" value={item.link} onChange={(e) => set({ link: e.target.value })} />
+                <label className="flex items-center gap-2 text-sm"><Switch checked={item.published} onCheckedChange={(v) => set({ published: v })} /> Published</label>
+              </div>
+              <Textarea rows={2} placeholder="Text (optional): a sentence or two" maxLength={500} value={item.body ?? ''} onChange={(e) => set({ body: e.target.value })} />
+              {item.published_at && <p className="text-muted-foreground text-xs">Published {new Date(item.published_at).toLocaleString()}</p>}
+            </div>
+          )}
+        />
+        {message && <Alert variant={message === 'Saved.' ? 'success' : 'destructive'}>{message}</Alert>}
+        <div><Button onClick={() => void save()} disabled={busy}>{busy ? 'Saving…' : 'Save notifications'}</Button></div>
+      </CardContent>
+    </Card>
+  )
+}
+
 // ------------------------------------------------------------ Videos (FR-HOME-004)
 
 interface Video { title: string; url: string }
@@ -342,11 +408,15 @@ function EditableList<T>({
   onChange,
   empty,
   render,
+  sortable = true,
+  addLabel = 'Add row',
 }: {
   items: T[]
   onChange: (items: T[]) => void
   empty: T
   render: (item: T, set: (patch: Partial<T>) => void) => React.ReactNode
+  sortable?: boolean
+  addLabel?: string
 }) {
   const move = (index: number, delta: number) => {
     const to = index + delta
@@ -362,13 +432,13 @@ function EditableList<T>({
         <div key={i} className="flex flex-wrap items-center gap-2 rounded-md border p-2">
           {render(item, (patch) => onChange(items.map((it, j) => (j === i ? { ...it, ...patch } : it))))}
           <span className="ml-auto flex gap-1">
-            <Button size="icon" variant="ghost" aria-label="Move up" disabled={i === 0} onClick={() => move(i, -1)}><ArrowUpIcon /></Button>
-            <Button size="icon" variant="ghost" aria-label="Move down" disabled={i === items.length - 1} onClick={() => move(i, 1)}><ArrowDownIcon /></Button>
+            {sortable && <Button size="icon" variant="ghost" aria-label="Move up" disabled={i === 0} onClick={() => move(i, -1)}><ArrowUpIcon /></Button>}
+            {sortable && <Button size="icon" variant="ghost" aria-label="Move down" disabled={i === items.length - 1} onClick={() => move(i, 1)}><ArrowDownIcon /></Button>}
             <Button size="icon" variant="ghost" aria-label="Remove" onClick={() => onChange(items.filter((_, j) => j !== i))}><Trash2Icon /></Button>
           </span>
         </div>
       ))}
-      <div><Button variant="outline" size="sm" onClick={() => onChange([...items, empty])}><PlusIcon /> Add row</Button></div>
+      <div><Button variant="outline" size="sm" onClick={() => onChange([...items, empty])}><PlusIcon /> {addLabel}</Button></div>
     </div>
   )
 }

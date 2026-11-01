@@ -3,6 +3,7 @@
 namespace Modules\Content\Services;
 
 use Illuminate\Support\Facades\DB;
+use Modules\Content\Models\Notice;
 use Modules\Content\Models\TickerItem;
 use Modules\Content\Models\Translation;
 use Modules\Content\Models\Video;
@@ -80,6 +81,10 @@ class TranslationSources
             $m->popup && $m->getRawOriginal('title') ? $row('ticker', (string) $m->id, 'title', 'Offer pop-up · title', $m->getRawOriginal('title')) : null,
             $m->popup && $m->getRawOriginal('details') ? $row('ticker', (string) $m->id, 'details', 'Offer pop-up · details', $m->getRawOriginal('details')) : null,
             $m->popup && $m->getRawOriginal('button_text') ? $row('ticker', (string) $m->id, 'button_text', 'Offer pop-up · button', $m->getRawOriginal('button_text')) : null,
+        ])))->all());
+        $section('notices', 'Notifications', Notice::query()->orderByDesc('id')->get()->flatMap(fn ($m) => array_values(array_filter([
+            $row('notice', (string) $m->id, 'title', 'Notification · title', $m->getRawOriginal('title')),
+            $m->getRawOriginal('body') ? $row('notice', (string) $m->id, 'body', 'Notification · text', $m->getRawOriginal('body')) : null,
         ])))->all());
         $section('videos', 'Videos', Video::query()->orderBy('sort_order')->get()->map(fn ($m) => $row('video', (string) $m->id, 'title', 'Title', $m->getRawOriginal('title')))->all());
 

@@ -1,6 +1,7 @@
 @extends('site::layouts.app')
 
 @section('content')
+@php($brochures = \Modules\Site\Site::brochures())
 @php($asset = fn ($p) => \Modules\Site\Site::asset($p))
 @php($stats = \Modules\Site\Site::list('hero_stats'))
 @php($heroUpload = ($settings['hero_image'] ?? '') !== '')
@@ -118,7 +119,8 @@
       @php($c = $map->statusCounts())
       @php($total = max(1, $map->plots->count()))
       @php($thumb = $map->image_path ? $asset($map->image_path) : \Modules\Site\Site::placeholder('masterplan', 'masterplan', (int) $map->id))
-      <a href="{{ $map->url() }}" class="card lift group flex gap-4 p-3 sm:gap-5 sm:p-4">
+      <div class="card lift group relative flex gap-4 p-3 sm:gap-5 sm:p-4">
+        <a href="{{ $map->url() }}" class="absolute inset-0 z-10 rounded-[inherit]" aria-label="{{ $map->name }}"></a>
         <span class="block size-24 shrink-0 overflow-hidden rounded-2xl bg-fill sm:size-32">@if ($thumb)<img src="{{ $thumb }}" alt="" width="800" height="600" loading="lazy" class="size-full object-cover" />@endif</span>
         <span class="flex min-w-0 flex-1 flex-col justify-center">
           <span class="truncate text-lg text-fg font-semibold">{{ $map->name }}</span>
@@ -126,9 +128,12 @@
           <span class="mt-3 flex h-1.5 w-full overflow-hidden rounded-full bg-fill" aria-hidden="true">
             <span class="bg-status-available" style="width: {{ $c['available'] * 100 / $total }}%"></span><span class="bg-status-booked" style="width: {{ $c['booked'] * 100 / $total }}%"></span><span class="bg-status-sold" style="width: {{ $c['sold'] * 100 / $total }}%"></span>
           </span>
-          <span class="link-arrow mt-3">{{ __('home::index.open_map') }} @include('site::partials.icon', ['name' => 'arrow', 'class' => 'size-4'])</span>
+          <span class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5">
+            <span class="link-arrow">{{ __('home::index.open_map') }} @include('site::partials.icon', ['name' => 'arrow', 'class' => 'size-4'])</span>
+            @if ($b = $brochures['map'][$map->id] ?? null)<a href="{{ $b['url'] }}" download="{{ $b['name'] }}" class="link-arrow relative z-20" title="{{ __('home::index.brochure_pdf', ['size' => $b['size']]) }}">{{ __('home::index.brochure_download') }} @include('site::partials.icon', ['name' => 'download', 'class' => 'size-4'])</a>@endif
+          </span>
         </span>
-      </a>
+      </div>
     @endforeach
   </div>
 </section>
@@ -201,4 +206,17 @@
     </div>
   </div>
 </section>
+
+{{-- Brochure: a download right before the closing call to action --}}
+@if ($brochure = ($maps->map(fn ($m) => $brochures['map'][$m->id] ?? null)->filter()->first() ?? $brochures['first']))
+<section class="container-x pb-14 reveal lg:pb-24">
+  <div class="flex flex-col items-start gap-5 rounded-[28px] border border-line bg-surface p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+    <div class="flex items-start gap-4">
+      <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-fill text-accent-text">@include('site::partials.icon', ['name' => 'file-check', 'class' => 'size-6'])</span>
+      <div><h2 class="font-display text-[26px] leading-tight text-fg sm:text-[30px]">{{ __('home::index.brochure_title') }}</h2><p class="mt-1.5 max-w-xl text-[15px] text-muted-fg">{{ __('home::index.brochure_text') }}</p></div>
+    </div>
+    <a href="{{ $brochure['url'] }}" download="{{ $brochure['name'] }}" class="btn-consult shrink-0">@include('site::partials.icon', ['name' => 'download', 'class' => 'size-4']) {{ __('home::index.brochure_download') }} <span class="font-normal opacity-80">({{ __('home::index.brochure_pdf', ['size' => $brochure['size']]) }})</span></a>
+  </div>
+</section>
+@endif
 @endsection

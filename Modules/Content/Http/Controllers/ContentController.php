@@ -5,6 +5,7 @@ namespace Modules\Content\Http\Controllers;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Modules\Content\Models\Notice;
 use Modules\Content\Models\TickerItem;
 use Modules\Content\Models\Video;
 use Modules\Media\Services\ImageStore;
@@ -59,6 +60,48 @@ class ContentController
         ImageStore::delete(...array_diff($before, TickerItem::query()->pluck('image')->filter()->all()));
 
         return $this->ticker();
+    }
+
+    public function notices(): JsonResponse
+    {
+        return response()->json(['items' => Notice::query()->orderByRaw('COALESCE(published_at, created_at) DESC')->orderByDesc('id')->get(['id', 'title', 'body', 'link', 'published', 'published_at'])]);
+    }
+
+    /** Each save keeps the rows that have an id (so a notice keeps its publish time) and adds, updates and removes the rest. */
+    public function saveNotices(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'items' => ['present', 'array'],
+            'items.*.id' => ['nullable', 'integer'],
+            'items.*.title' => ['required', 'string', 'max:120'],
+            'items.*.body' => ['nullable', 'string', 'max:500'],
+            'items.*.link' => ['nullable', 'string', 'max:255'],
+            'items.*.published' => ['boolean'],
+        ], ['items.*.title.required' => 'Every notification needs a title.']);
+
+        DB::transaction(function () use ($data) {
+            $existing = Notice::query()->get()->keyBy('id');
+            $keep = [];
+            foreach ($data['items'] as $item) {
+                $notice = isset($item['id']) ? $existing->get($item['id']) : null;
+                $published = (bool) ($item['published'] ?? true);
+                $attributes = [
+                    'title' => trim($item['title']),
+                    'body' => trim((string) ($item['body'] ?? '')),
+                    'link' => trim((string) ($item['link'] ?? '')),
+                    'published' => $published,
+                ];
+                // Only (re)publishing counts as news: it raises every visitor's red number once.
+                if ($published && (! $notice || ! $notice->published || ! $notice->published_at)) {
+                    $attributes['published_at'] = now();
+                }
+                $notice ? $notice->update($attributes) : $notice = Notice::query()->create($attributes);
+                $keep[] = $notice->id;
+            }
+            Notice::query()->whereNotIn('id', $keep)->delete();
+        });
+
+        return $this->notices();
     }
 
     public function videos(): JsonResponse

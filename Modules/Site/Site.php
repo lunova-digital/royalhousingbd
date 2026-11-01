@@ -5,7 +5,9 @@ namespace Modules\Site;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\HtmlString;
+use Illuminate\Support\Number;
 use Modules\Account\Models\SavedListing;
+use Modules\Content\Models\Notice;
 use Modules\Content\Models\TickerItem;
 use Modules\Content\Services\Translations;
 use Modules\Content\Services\TranslationSources;
@@ -260,6 +262,31 @@ class Site
     public static function offers(): Collection
     {
         return TickerItem::query()->where('active', true)->orderBy('sort_order')->orderBy('id')->get();
+    }
+
+    /**
+     * The project brochures (PDF), found through the listings: a map's brochure is the one on a published listing that sits on that map.
+     *
+     * @return array{map: array<int, array{url: string, name: string, size: string}>, first: array{url: string, name: string, size: string}|null}
+     */
+    public static function brochures(): array
+    {
+        $info = fn ($l) => ['url' => self::asset($l->brochure_path), 'name' => $l->brochureFilename(), 'size' => Number::fileSize((int) $l->brochure_size, 1)];
+        $listings = Listing::query()->published()->where('brochure_path', '!=', '')->orderByRaw('masterplan_id IS NULL')->orderBy('id')->get(['id', 'slug', 'masterplan_id', 'brochure_path', 'brochure_size']);
+        $map = [];
+        foreach ($listings as $l) {
+            if ($l->masterplan_id) {
+                $map[$l->masterplan_id] ??= $info($l);
+            }
+        }
+
+        return ['map' => $map, 'first' => $listings->isEmpty() ? null : $info($listings->first())];
+    }
+
+    /** What the notification bell lists: published notices, newest first. */
+    public static function notices(): Collection
+    {
+        return Notice::query()->where('published', true)->whereNotNull('published_at')->orderByDesc('published_at')->orderByDesc('id')->limit(20)->get();
     }
 
     /** The About page's team section is on only when the client switched it on and added someone. */
