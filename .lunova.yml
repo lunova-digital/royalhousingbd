@@ -18,7 +18,6 @@ hooks:
   - php artisan migrate --force
   - php artisan db:seed --force   # reference data (admin, types, locations, services); idempotent
   - php artisan db:seed --class='Database\Seeders\DemoSeeder' --force   # sample listings, masterplans, settings; only runs while there are no listings
-  - php artisan tinker --execute="Log::info('DIAG listings='.Modules\\Listing\\Models\\Listing::count().' masterplans='.Modules\\Masterplan\\Models\\Masterplan::count().' types='.Modules\\Listing\\Models\\ListingType::count().' db='.config('database.default').':'.config('database.connections.'.config('database.default').'.database'))"   # TEMP diagnostic
   - php artisan config:cache
   - php artisan route:cache
   - php artisan view:cache
