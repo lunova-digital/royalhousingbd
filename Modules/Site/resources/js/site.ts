@@ -409,3 +409,135 @@ document.addEventListener('click', (e) => {
   }
   syncModeButtons()
 })
+
+// Search suggestions: listings and areas that match while typing, on every search bar.
+for (const form of document.querySelectorAll<HTMLFormElement>('[data-search-suggest]')) {
+  const input = form.querySelector<HTMLInputElement>('input[name=q]')
+  const panel = form.querySelector<HTMLElement>('[data-suggest-panel]')
+  if (!input || !panel) continue
+  const labels = JSON.parse(form.dataset.suggestLabels ?? '{}') as Record<'listings' | 'areas' | 'all' | 'none', string>
+  let timer = 0
+  let aborter: AbortController | null = null
+  let active = -1
+
+  const options = () => [...panel.querySelectorAll<HTMLElement>('[role=option]')]
+  const close = () => {
+    panel.hidden = true
+    input.setAttribute('aria-expanded', 'false')
+    input.removeAttribute('aria-activedescendant')
+    active = -1
+  }
+  const highlight = (index: number) => {
+    const items = options()
+    items.forEach((item, i) => item.setAttribute('aria-selected', String(i === index)))
+    active = index
+    const current = items[index]
+    if (current) {
+      input.setAttribute('aria-activedescendant', current.id)
+      current.scrollIntoView({ block: 'nearest' })
+    } else input.removeAttribute('aria-activedescendant')
+  }
+  const heading = (text: string) => {
+    const h = document.createElement('div')
+    h.className = 'suggest-head'
+    h.textContent = text
+    return h
+  }
+  const row = (href: string, title: string, meta: string, image?: string | null, extra = '') => {
+    const a = document.createElement('a')
+    a.href = href
+    a.setAttribute('role', 'option')
+    a.id = `suggest-${form.id || 'f'}-${panel.querySelectorAll('[role=option]').length}`
+    a.setAttribute('aria-selected', 'false')
+    a.className = `suggest-item ${extra}`.trim()
+    if (image) {
+      const img = document.createElement('img')
+      img.src = image
+      img.alt = ''
+      img.loading = 'lazy'
+      a.append(img)
+    }
+    const text = document.createElement('span')
+    text.className = 'min-w-0'
+    const t = document.createElement('span')
+    t.className = 'suggest-title'
+    t.textContent = title
+    text.append(t)
+    if (meta) {
+      const m = document.createElement('span')
+      m.className = 'suggest-meta'
+      m.textContent = meta
+      text.append(m)
+    }
+    a.append(text)
+    return a
+  }
+
+  type Suggestions = { listings: { title: string; meta: string; url: string; image: string | null }[]; areas: { name: string; count: number; url: string }[] }
+  const render = (data: Suggestions, q: string) => {
+    panel.replaceChildren()
+    if (data.listings.length) {
+      panel.append(heading(labels.listings))
+      for (const l of data.listings) panel.append(row(l.url, l.title, l.meta, l.image))
+    }
+    if (data.areas.length) {
+      panel.append(heading(labels.areas))
+      for (const a of data.areas) panel.append(row(a.url, a.name, String(a.count)))
+    }
+    if (!data.listings.length && !data.areas.length) {
+      const none = document.createElement('div')
+      none.className = 'suggest-none'
+      none.textContent = labels.none
+      panel.append(none)
+    } else {
+      const params = new URLSearchParams(new FormData(form) as unknown as Record<string, string>)
+      panel.append(row(`${form.action}?${params}`, labels.all.replace(':q', q), '', null, 'suggest-all'))
+    }
+    panel.hidden = false
+    input.setAttribute('aria-expanded', 'true')
+    active = -1
+  }
+
+  const load = () => {
+    const q = input.value.trim()
+    aborter?.abort()
+    if (q.length < 2) return close()
+    aborter = new AbortController()
+    const params = new URLSearchParams({ q })
+    for (const name of ['type', 'budget']) {
+      const value = (form.elements.namedItem(name) as HTMLSelectElement | null)?.value
+      if (value) params.set(name, value)
+    }
+    fetch(`/projects/suggest?${params}`, { signal: aborter.signal, headers: { Accept: 'application/json' } })
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((data: Suggestions) => render(data, q))
+      .catch(() => {})
+  }
+
+  input.addEventListener('input', () => {
+    window.clearTimeout(timer)
+    timer = window.setTimeout(load, 180)
+  })
+  input.addEventListener('focus', () => {
+    if (input.value.trim().length >= 2 && panel.hidden) load()
+  })
+  for (const select of form.querySelectorAll('select')) select.addEventListener('change', () => input.value.trim().length >= 2 && load())
+  input.addEventListener('keydown', (e) => {
+    const items = options()
+    if (e.key === 'Escape' && !panel.hidden) {
+      e.stopPropagation()
+      close()
+    } else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && items.length) {
+      e.preventDefault()
+      if (panel.hidden) panel.hidden = false
+      highlight(e.key === 'ArrowDown' ? (active + 1) % items.length : (active - 1 + items.length) % items.length)
+    } else if (e.key === 'Enter' && active >= 0 && items[active]) {
+      e.preventDefault()
+      items[active].click()
+    }
+  })
+  document.addEventListener('pointerdown', (e) => {
+    if (!form.contains(e.target as Node)) close()
+  })
+  form.addEventListener('submit', close)
+}

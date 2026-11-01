@@ -146,4 +146,20 @@ class PublicPagesTest extends TestCase
         $this->assertArrayHasKey('sizeRaw', $json['plots'][0]);
         $this->get($masterplan->url())->assertOk()->assertSee('data-plot-consult', false)->assertSee('data-grip', false);
     }
+
+    public function test_search_bar_budget_choice_and_suggestions(): void
+    {
+        // The search bar sends one "min-max" choice; it filters like budget_min / budget_max.
+        $this->get('/projects?budget=0-5000000')->assertOk()->assertSee('Corner plot')->assertDontSee('Duplex house');
+        $this->get('/projects?budget=10000000-0')->assertOk()->assertSee('Duplex house')->assertDontSee('Corner plot');
+        $this->get('/projects?budget=junk')->assertOk()->assertSee('Duplex house')->assertSee('Corner plot');
+        $this->get('/')->assertOk()->assertSee('name="budget"', false)->assertSee('Any budget')->assertSee('up to ৳ 30 Lakh')->assertSee('data-search-suggest', false);
+        $this->get('/?lang=bn')->assertOk()->assertSee('যেকোনো বাজেট');
+
+        $this->getJson('/projects/suggest?q=corner')->assertOk()->assertJsonPath('listings.0.title', 'Corner plot, Block C')->assertJsonPath('listings.0.url', '/plot/corner-plot-block-c');
+        $this->getJson('/projects/suggest?q=hasara')->assertOk()->assertJsonPath('areas.0.name', 'Hasara (Munshiganj)');
+        $this->getJson('/projects/suggest?q=corner&type=flat')->assertOk()->assertJsonCount(0, 'listings');
+        $this->getJson('/projects/suggest?q=duplex&budget=0-5000000')->assertOk()->assertJsonCount(0, 'listings');
+        $this->getJson('/projects/suggest?q=c')->assertOk()->assertExactJson(['listings' => [], 'areas' => []]);
+    }
 }

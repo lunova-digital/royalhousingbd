@@ -3,6 +3,12 @@
 return [
     'language' => 'Language',
     'search_placeholder' => 'Search plots, flats, locations…',
+    'search_budget' => 'Budget',
+    'search_any_budget' => 'Any budget',
+    'suggest_listings' => 'Listings',
+    'suggest_areas' => 'Areas',
+    'suggest_all' => 'See all results for “:q”',
+    'suggest_none' => 'No matches yet. Press Search to see everything close to it.',
     'main_nav' => 'Main',
     'footer_blurb' => 'Residential plots, flats and property development with verified documents, prime locations and site visits booked over WhatsApp.',
     'interactive_project_map' => 'Interactive project map',

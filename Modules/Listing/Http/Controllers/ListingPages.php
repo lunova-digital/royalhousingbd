@@ -3,6 +3,7 @@
 namespace Modules\Listing\Http\Controllers;
 
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Modules\Listing\Models\Listing;
@@ -34,6 +35,10 @@ class ListingPages
         $features = $this->listings->filterFeatures($type);
         $wanted = array_values(array_intersect((array) $request->query('features', []), array_column($features, 'slug')));
         [$min, $max] = [Price::bound($request->query('budget_min')), Price::bound($request->query('budget_max'))];
+        // The search bar sends one choice, "min-max"; the filter's own selects send budget_min / budget_max.
+        if ($min === 0 && $max === 0 && ($range = Price::parseRange($request->query('budget')))) {
+            [$min, $max] = $range;
+        }
         if ($min > 0 && $max > 0 && $min > $max) {
             [$min, $max] = [$max, $min];
         }
@@ -75,6 +80,32 @@ class ListingPages
             'path' => $all ? '/projects' : "/{$type}",
             'perPage' => self::PER_PAGE,
         ]));
+    }
+
+    /** Search-as-you-type for the search bar: a few matching listings and areas, as JSON. */
+    public function suggest(Request $request): JsonResponse
+    {
+        $q = trim(mb_substr((string) $request->query('q', ''), 0, 80));
+        $type = ListingType::bySlug((string) $request->query('type')) ? (string) $request->query('type') : null;
+        $range = Price::parseRange($request->query('budget'));
+        if (mb_strlen($q) < 2) {
+            return response()->json(['listings' => [], 'areas' => []]);
+        }
+
+        $page = $this->listings->search(['q' => $q, 'type' => $type, 'published' => true, 'budget_min' => $range[0] ?? 0, 'budget_max' => $range[1] ?? 0], 5);
+        $needle = mb_strtolower($q);
+
+        return response()->json([
+            'listings' => collect($page->items())->map(fn ($l) => [
+                'title' => $l->title,
+                'meta' => trim($l->typeLabel().($l->location ? ' · '.$l->location : '').($l->price ? ' · '.$l->price : ''), ' ·'),
+                'url' => $l->url(),
+                'image' => ($c = $l->cover()) ? Site::asset($c->thumb_path ?: $c->path) : null,
+            ])->values(),
+            'areas' => collect($this->listings->locations($type))
+                ->filter(fn ($loc) => $loc->listings_count > 0 && str_contains(mb_strtolower($loc->name), $needle))
+                ->take(3)->map(fn ($loc) => ['name' => $loc->name, 'count' => $loc->listings_count, 'url' => '/projects?'.http_build_query(array_filter(['location' => $loc->name, 'type' => $type]))])->values(),
+        ]);
     }
 
     /** The link-preview image of a listing; falls back to the site's own image if it cannot be generated. */
