@@ -17,7 +17,7 @@ build:
 hooks:
   - php artisan migrate --force
   - php artisan db:seed --force   # reference data (admin, types, locations, services); idempotent
-  - php artisan db:seed --class='Database\\Seeders\\DemoSeeder' --force   # sample listings, masterplans, settings; only runs while there are no listings
+  - php artisan db:seed --class='Database\Seeders\DemoSeeder' --force   # sample listings, masterplans, settings; only runs while there are no listings
   - php artisan config:cache
   - php artisan route:cache
   - php artisan view:cache
