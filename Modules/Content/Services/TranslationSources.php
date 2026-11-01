@@ -75,7 +75,12 @@ class TranslationSources
             $row('masterplan', (string) $m->id, 'name', 'Name', $m->getRawOriginal('name')),
             $row('masterplan', (string) $m->id, 'description', 'Description · '.$m->getRawOriginal('name'), $m->getRawOriginal('description')),
         ])->all(), true);
-        $section('ticker', 'Announcements', TickerItem::query()->orderBy('sort_order')->get()->map(fn ($m) => $row('ticker', (string) $m->id, 'text', 'Announcement', $m->getRawOriginal('text')))->all());
+        $section('ticker', 'Announcements', TickerItem::query()->orderBy('sort_order')->get()->flatMap(fn ($m) => array_values(array_filter([
+            $row('ticker', (string) $m->id, 'text', 'Announcement', $m->getRawOriginal('text')),
+            $m->popup && $m->getRawOriginal('title') ? $row('ticker', (string) $m->id, 'title', 'Offer pop-up · title', $m->getRawOriginal('title')) : null,
+            $m->popup && $m->getRawOriginal('details') ? $row('ticker', (string) $m->id, 'details', 'Offer pop-up · details', $m->getRawOriginal('details')) : null,
+            $m->popup && $m->getRawOriginal('button_text') ? $row('ticker', (string) $m->id, 'button_text', 'Offer pop-up · button', $m->getRawOriginal('button_text')) : null,
+        ])))->all());
         $section('videos', 'Videos', Video::query()->orderBy('sort_order')->get()->map(fn ($m) => $row('video', (string) $m->id, 'title', 'Title', $m->getRawOriginal('title')))->all());
 
         return $sections;

@@ -2,9 +2,11 @@
 
 namespace Modules\Site;
 
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\HtmlString;
 use Modules\Account\Models\SavedListing;
+use Modules\Content\Models\TickerItem;
 use Modules\Content\Services\Translations;
 use Modules\Content\Services\TranslationSources;
 use Modules\Listing\Models\Listing;
@@ -252,6 +254,12 @@ class Site
 
         // Host-relative so uploads resolve on whichever host serves the site.
         return '/storage/'.ltrim($path, '/');
+    }
+
+    /** The active announcements in order; the top bar shows them all, and the first one marked as a pop-up opens as the offer modal. */
+    public static function offers(): Collection
+    {
+        return TickerItem::query()->where('active', true)->orderBy('sort_order')->orderBy('id')->get();
     }
 
     /** The About page's team section is on only when the client switched it on and added someone. */

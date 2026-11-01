@@ -24,7 +24,7 @@ export function HomepagePage() {
         <TabsList>
           <TabsTrigger value="hero">Hero</TabsTrigger>
           <TabsTrigger value="featured">Featured listings</TabsTrigger>
-          <TabsTrigger value="ticker">Ticker</TabsTrigger>
+          <TabsTrigger value="ticker">Offers</TabsTrigger>
           <TabsTrigger value="videos">Videos</TabsTrigger>
         </TabsList>
         <TabsContent value="hero"><HeroTab /></TabsContent>
@@ -211,7 +211,7 @@ function FeaturedTab() {
 
 // ------------------------------------------------------------ Ticker (FR-HOME-003)
 
-interface TickerItem { text: string; link: string; active: boolean }
+interface TickerItem { text: string; link: string; active: boolean; popup: boolean; image: string; title: string; details: string; button_text: string }
 
 function TickerTab() {
   const [items, setItems] = useState<TickerItem[] | null>(null)
@@ -242,24 +242,40 @@ function TickerTab() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Announcement ticker</CardTitle>
-        <CardDescription>Scrolls across the top of the homepage: new listings, offers, notices.</CardDescription>
+        <CardTitle>Offers &amp; announcements</CardTitle>
+        <CardDescription>Every line below rotates in the bar at the top of the site. One of them can also open as a centered offer pop-up when someone visits for the first time; when they close it, it flies up into the bar. Editing an offer shows the pop-up again to everyone.</CardDescription>
       </CardHeader>
       <CardContent className="grid gap-3">
         <EditableList
           items={items}
           onChange={setItems}
-          empty={{ text: '', link: '', active: true }}
+          empty={{ text: '', link: '', active: true, popup: false, image: '', title: '', details: '', button_text: '' }}
           render={(item, set) => (
             <>
-              <Input className="flex-1" placeholder="Announcement text" value={item.text} onChange={(e) => set({ text: e.target.value })} />
+              <Input className="flex-1" placeholder="Short text for the top bar" value={item.text} onChange={(e) => set({ text: e.target.value })} />
               <Input className="w-56" placeholder="Link (optional), e.g. /plot" value={item.link} onChange={(e) => set({ link: e.target.value })} />
               <label className="flex items-center gap-2 text-sm"><Switch checked={item.active} onCheckedChange={(v) => set({ active: v })} /> On</label>
+              <div className="grid w-full gap-3 border-t pt-3">
+                <label className="flex items-center gap-2 text-sm"><Switch checked={item.popup} onCheckedChange={(v) => set({ popup: v })} /> Also show as the offer pop-up on a visitor's first visit <span className="text-muted-foreground">(only one: the first switched on)</span></label>
+                {item.popup && (
+                  <div className="grid gap-3 sm:grid-cols-[minmax(0,20rem)_1fr]">
+                    <div className="grid gap-1">
+                      <span className="text-sm font-medium">Offer image</span>
+                      <ImageUpload value={item.image} onChange={(image) => set({ image })} ratio="16:9" />
+                    </div>
+                    <div className="grid content-start gap-3">
+                      <Input placeholder="Pop-up title (leave empty to use the short text)" maxLength={120} value={item.title} onChange={(e) => set({ title: e.target.value })} />
+                      <Textarea rows={3} placeholder="Details: terms, dates, what the offer includes" maxLength={1000} value={item.details} onChange={(e) => set({ details: e.target.value })} />
+                      <Input placeholder={item.link ? 'Button text, e.g. View offer' : 'Button text (no link set: the button opens WhatsApp)'} maxLength={60} value={item.button_text} onChange={(e) => set({ button_text: e.target.value })} />
+                    </div>
+                  </div>
+                )}
+              </div>
             </>
           )}
         />
         {message && <Alert variant={message === 'Saved.' ? 'success' : 'destructive'}>{message}</Alert>}
-        <div><Button onClick={() => void save()} disabled={busy}>{busy ? 'Saving…' : 'Save ticker'}</Button></div>
+        <div><Button onClick={() => void save()} disabled={busy}>{busy ? 'Saving…' : 'Save offers'}</Button></div>
       </CardContent>
     </Card>
   )
