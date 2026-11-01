@@ -230,7 +230,7 @@ details[open] .faq-minus { display: block; }
   .btn-wa, .btn-consult { @apply inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full px-6 text-[15px] font-semibold tracking-[0.01em] transition-colors duration-200; }
   .btn-wa { @apply bg-wa-solid text-white hover:bg-wa-text; }
   .btn-consult { @apply bg-action text-action-fg hover:bg-action-hover; }
-  .on-dark .btn-consult, .btn-consult.on-dark { @apply ring-1 ring-white/30 hover:bg-surface/10; }
+  .on-dark .btn-consult, .btn-consult.on-dark { @apply ring-1 ring-white/30; }
   .btn-call { @apply inline-flex h-10 items-center justify-center gap-2 rounded-full border border-line bg-surface px-3 text-sm font-semibold whitespace-nowrap text-fg transition-colors duration-200 hover:border-action hover:bg-fill; }
   .btn-sm { @apply h-10 px-4 text-sm; }
   .link-arrow { @apply inline-flex items-center gap-1.5 text-sm font-semibold text-fg transition-colors duration-200 hover:text-accent-text; }
