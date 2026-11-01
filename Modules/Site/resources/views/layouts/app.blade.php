@@ -80,7 +80,7 @@
         </nav>
 
         <div class="ml-auto flex items-center gap-0.5 min-[400px]:gap-2 sm:gap-3">
-          <button type="button" data-open-dialog="search-dialog" aria-label="{{ __('site::layout.search_open') }}" class="inline-flex size-9 items-center justify-center rounded-full text-fg transition-colors hover:bg-fill min-[400px]:size-10">@include('site::partials.icon', ['name' => 'search', 'class' => 'size-5'])</button>
+          <button type="button" data-open-dialog="search-dialog" aria-label="{{ __('site::layout.search_open') }}" class="max-sm:hidden inline-flex size-9 items-center justify-center rounded-full text-fg transition-colors hover:bg-fill min-[400px]:size-10">@include('site::partials.icon', ['name' => 'search', 'class' => 'size-5'])</button>
           @include('site::partials.mode-toggle')
           {{-- Account: a guest gets the auth sheet; a member gets their menu (phones use the Menu sheet instead) --}}
           @if ($acct)
@@ -254,7 +254,6 @@
         @endif
         <ul class="mt-2 divide-y divide-line text-[15px] font-medium text-fg">
           <li>@include('site::partials.mode-toggle', ['row' => true])</li>
-          <li><button type="button" data-open-dialog="search-dialog" class="flex w-full items-center justify-between py-3.5">{{ __('site::layout.search_title') }} @include('site::partials.icon', ['name' => 'search', 'class' => 'size-5 text-muted-fg'])</button></li>
           @foreach ($types as $t)<li><a href="{{ $t['href'] }}" class="flex items-center justify-between py-3.5">{{ $t['label'] }} @include('site::partials.icon', ['name' => 'chevron-right', 'class' => 'size-4 text-muted-fg'])</a></li>@endforeach
           @foreach ([['/gallery', __('site::layout.nav_gallery')], ['/about', __('site::layout.nav_about')], ['/contact', __('site::layout.contact')], ['/privacy', __('site::layout.privacy_policy')], ['/terms', __('site::layout.terms_of_service')]] as [$href, $label])
             <li><a href="{{ $href }}" class="flex items-center justify-between py-3.5">{{ $label }} @include('site::partials.icon', ['name' => 'chevron-right', 'class' => 'size-4 text-muted-fg'])</a></li>

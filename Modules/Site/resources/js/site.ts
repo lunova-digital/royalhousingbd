@@ -247,13 +247,81 @@ if (ticker) {
     /* storage blocked: keep it */
   }
   const items = Array.from(ticker.querySelectorAll<HTMLElement>('[data-ticker-item]'))
+  const dots = Array.from(ticker.querySelectorAll<HTMLElement>('[data-ticker-dot]'))
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const DWELL = 6000
   let current = 0
+  let paused = false
+  let timer = 0
+
+  // Messages glide up (or down when going back); a thin line along the bottom counts down to the next one.
+  const restart = () => {
+    window.clearTimeout(timer)
+    ticker.removeAttribute('data-running')
+    if (items.length < 2) return
+    if (reduced) {
+      timer = window.setTimeout(function tick() {
+        if (paused) timer = window.setTimeout(tick, 1000)
+        else show(current + 1)
+      }, DWELL + 1000)
+      return
+    }
+    void ticker.offsetWidth
+    ticker.setAttribute('data-running', '')
+  }
+  const show = (index: number, back = false) => {
+    const next = (index + items.length) % items.length
+    if (next === current) return restart()
+    const from = items[current]
+    const to = items[next]
+    for (const item of items) if (item !== from) item.removeAttribute('data-leaving')
+    if (back) {
+      from.setAttribute('data-back', '')
+      to.setAttribute('data-back', '')
+    }
+    void to.offsetWidth
+    from.removeAttribute('data-on')
+    from.setAttribute('data-leaving', '')
+    to.setAttribute('data-on', '')
+    dots.forEach((dot, i) => (i === next ? dot.setAttribute('aria-current', 'true') : dot.removeAttribute('aria-current')))
+    current = next
+    window.setTimeout(() => {
+      for (const item of items) {
+        if (item === items[current]) continue
+        item.removeAttribute('data-leaving')
+        item.removeAttribute('data-back')
+      }
+      items[current].removeAttribute('data-back')
+    }, 650)
+    restart()
+  }
+
   if (items.length > 1) {
-    setInterval(() => {
-      items[current].removeAttribute('data-on')
-      current = (current + 1) % items.length
-      items[current].setAttribute('data-on', '')
-    }, 5000)
+    ticker.style.setProperty('--ticker-ms', `${DWELL}ms`)
+    ticker.addEventListener('animationend', (event) => {
+      if (event.animationName === 'ticker-fill') show(current + 1)
+    })
+    ticker.querySelector('[data-ticker-next]')?.addEventListener('click', () => show(current + 1))
+    ticker.querySelector('[data-ticker-prev]')?.addEventListener('click', () => show(current - 1, true))
+    dots.forEach((dot, i) => dot.addEventListener('click', () => show(i, i < current)))
+    // Hovering or focusing the bar pauses the countdown, so nobody loses a message mid-read.
+    const hold = (on: boolean) => {
+      paused = on
+      if (on) ticker.setAttribute('data-paused', '')
+      else ticker.removeAttribute('data-paused')
+    }
+    ticker.addEventListener('pointerenter', () => hold(true))
+    ticker.addEventListener('pointerleave', () => hold(false))
+    ticker.addEventListener('focusin', () => hold(true))
+    ticker.addEventListener('focusout', () => hold(false))
+    // Swipe on phones
+    let startX = 0
+    ticker.addEventListener('touchstart', (e) => (startX = e.touches[0].clientX), { passive: true })
+    ticker.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - startX
+      if (Math.abs(dx) > 40) show(current + (dx < 0 ? 1 : -1), dx > 0)
+    })
+    restart()
   }
   ticker.querySelector('[data-ticker-dismiss]')?.addEventListener('click', () => {
     ticker.remove()
@@ -541,4 +609,6 @@ for (const form of document.querySelectorAll<HTMLFormElement>('[data-search-sugg
   })
   form.addEventListener('submit', close)
   form.closest('dialog')?.addEventListener('close', close)
+  // Back from the results (bfcache): never return to an open modal.
+  window.addEventListener('pageshow', (e) => e.persisted && form.closest('dialog')?.close())
 }
