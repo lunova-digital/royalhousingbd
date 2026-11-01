@@ -248,26 +248,19 @@ if (ticker) {
   }
   const items = Array.from(ticker.querySelectorAll<HTMLElement>('[data-ticker-item]'))
   const dots = Array.from(ticker.querySelectorAll<HTMLElement>('[data-ticker-dot]'))
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const DWELL = 6000
   let current = 0
   let paused = false
   let timer = 0
 
-  // Messages glide up (or down when going back); a thin line along the bottom counts down to the next one.
+  // Messages glide up (or down when going back) every few seconds; hovering or focusing the bar holds the current one.
   const restart = () => {
     window.clearTimeout(timer)
-    ticker.removeAttribute('data-running')
     if (items.length < 2) return
-    if (reduced) {
-      timer = window.setTimeout(function tick() {
-        if (paused) timer = window.setTimeout(tick, 1000)
-        else show(current + 1)
-      }, DWELL + 1000)
-      return
-    }
-    void ticker.offsetWidth
-    ticker.setAttribute('data-running', '')
+    timer = window.setTimeout(function tick() {
+      if (paused) timer = window.setTimeout(tick, 1000)
+      else show(current + 1)
+    }, DWELL)
   }
   const show = (index: number, back = false) => {
     const next = (index + items.length) % items.length
@@ -297,18 +290,12 @@ if (ticker) {
   }
 
   if (items.length > 1) {
-    ticker.style.setProperty('--ticker-ms', `${DWELL}ms`)
-    ticker.addEventListener('animationend', (event) => {
-      if (event.animationName === 'ticker-fill') show(current + 1)
-    })
     ticker.querySelector('[data-ticker-next]')?.addEventListener('click', () => show(current + 1))
     ticker.querySelector('[data-ticker-prev]')?.addEventListener('click', () => show(current - 1, true))
     dots.forEach((dot, i) => dot.addEventListener('click', () => show(i, i < current)))
     // Hovering or focusing the bar pauses the countdown, so nobody loses a message mid-read.
     const hold = (on: boolean) => {
       paused = on
-      if (on) ticker.setAttribute('data-paused', '')
-      else ticker.removeAttribute('data-paused')
     }
     ticker.addEventListener('pointerenter', () => hold(true))
     ticker.addEventListener('pointerleave', () => hold(false))
