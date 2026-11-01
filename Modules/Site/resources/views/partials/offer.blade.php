@@ -5,7 +5,6 @@
 @php($popup = $offers->firstWhere('popup', true))
 <div class="ticker-wrap" data-ticker-wrap @if ($popup) data-await @endif>
 <div data-ticker class="ticker relative overflow-hidden bg-ink-950 text-white" role="region" aria-roledescription="carousel" aria-label="{{ __('site::layout.ticker_label') }}">
-  <span class="ticker-sheen" aria-hidden="true"></span>
   <div class="container-x relative flex h-12 items-center gap-2.5 text-[13px] font-medium sm:h-10 sm:gap-4">
     <span class="ticker-badge"><span class="ticker-dot" aria-hidden="true"></span><span class="ticker-badge-label">{{ __('site::layout.ticker_label') }}</span></span>
     <div class="relative h-full min-w-0 flex-1 overflow-hidden" data-ticker-stage>
