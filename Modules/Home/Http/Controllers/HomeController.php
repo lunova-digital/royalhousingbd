@@ -11,6 +11,7 @@ use Modules\Listing\Services\ListingService;
 use Modules\Masterplan\Models\Masterplan;
 use Modules\Service\Models\Service;
 use Modules\Site\Site;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /** The homepage (FR-HOME-*), About/Contact (FR-COMM-002), sitemap.xml and robots.txt. */
 class HomeController
@@ -85,6 +86,26 @@ class HomeController
         ], [
             'whatsapp' => Site::whatsapp($settings, __('home::contact.whatsapp_message')),
         ]));
+    }
+
+    /** The Android app: what it is, how to install it. */
+    public function app(): View
+    {
+        $app = Site::app() ?? abort(404);
+
+        return view('home::app', Site::page([
+            'title' => __('home::app.title', ['app' => Site::settings()['site_name']]),
+            'description' => __('home::app.text'),
+            'nav' => 'app',
+        ], ['app' => $app]));
+    }
+
+    /** The APK itself, as a download with the right type (Android offers to install it). */
+    public function appDownload(): BinaryFileResponse
+    {
+        $app = Site::app() ?? abort(404);
+
+        return response()->download($app['path'], $app['name'], ['Content-Type' => 'application/vnd.android.package-archive', 'X-Content-Type-Options' => 'nosniff']);
     }
 
     public function sitemap(): Response
