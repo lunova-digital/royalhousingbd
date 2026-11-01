@@ -231,6 +231,7 @@ details[open] .faq-minus { display: block; }
   .btn-wa { @apply bg-wa-solid text-white hover:bg-wa-text; }
   .btn-consult { @apply bg-action text-action-fg hover:bg-action-hover; }
   .on-dark .btn-consult, .btn-consult.on-dark { @apply ring-1 ring-white/30 hover:bg-surface/10; }
+  .btn-call { @apply inline-flex h-10 items-center justify-center gap-2 rounded-full border border-line bg-surface px-3 text-sm font-semibold whitespace-nowrap text-fg transition-colors duration-200 hover:border-action hover:bg-fill; }
   .btn-sm { @apply h-10 px-4 text-sm; }
   .link-arrow { @apply inline-flex items-center gap-1.5 text-sm font-semibold text-fg transition-colors duration-200 hover:text-accent-text; }
   .link-arrow svg { @apply transition-transform duration-200; }
@@ -469,3 +470,11 @@ html.is-leaving main { opacity: 0; transition: opacity 0.18s ease-in; }
 dialog::backdrop { animation: backdrop-in 0.3s ease-out; }
 @keyframes backdrop-in { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { html.js main, .hwi, .hero-bg, dialog::backdrop { animation: none; } html.is-leaving main { transition: none; } .btn-wa::after, .btn-consult::after { display: none; } }
+
+/* Other-services marketing cards (home page): a soft gradient on the photo, a champagne "add-on" pill, a hover lift. */
+.svc-media::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgb(0 0 0 / 0) 55%, rgb(var(--primary-rgb) / 0.45)); }
+.svc-pill { z-index: 1; border-radius: 9999px; background: color-mix(in srgb, var(--surface) 92%, transparent); padding: 0.3rem 0.8rem; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-accent-text); box-shadow: 0 1px 0 rgb(var(--accent-rgb) / 0.5) inset, 0 2px 8px rgb(var(--primary-rgb) / 0.15); backdrop-filter: blur(6px); }
+.svc-card:hover { border-color: rgb(var(--accent-rgb) / 0.6); }
+
+/* Safety net: nothing may widen the page beyond the screen (a phone browser would zoom out to fit it). */
+html, body { overflow-x: clip; }

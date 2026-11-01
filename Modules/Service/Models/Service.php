@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
 
-/** One of the other services (car, solar, lift), with an English and a Bangla version of its text. */
+/** One of the other services (lift, generator and whatever the client adds), with an English and a Bangla version of its text. */
 class Service extends Model
 {
     protected $guarded = [];

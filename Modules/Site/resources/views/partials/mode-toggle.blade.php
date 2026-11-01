@@ -3,5 +3,5 @@
 @if (($row ?? false))
   <button type="button" data-mode-toggle data-label-dark="{{ __('site::layout.mode_to_dark') }}" data-label-light="{{ __('site::layout.mode_to_light') }}" class="flex w-full items-center justify-between py-3.5"><span data-mode-text>{{ __('site::layout.mode_to_dark') }}</span><span class="text-muted-fg">{!! $sun !!}{!! $moon !!}</span></button>
 @else
-  <button type="button" data-mode-toggle data-label-dark="{{ __('site::layout.mode_to_dark') }}" data-label-light="{{ __('site::layout.mode_to_light') }}" aria-label="{{ __('site::layout.mode_to_dark') }}" class="inline-flex size-10 items-center justify-center rounded-full text-fg transition-colors hover:bg-fill">{!! $sun !!}{!! $moon !!}</button>
+  <button type="button" data-mode-toggle data-label-dark="{{ __('site::layout.mode_to_dark') }}" data-label-light="{{ __('site::layout.mode_to_light') }}" aria-label="{{ __('site::layout.mode_to_dark') }}" class="inline-flex size-9 items-center justify-center rounded-full text-fg transition-colors hover:bg-fill min-[400px]:size-10">{!! $sun !!}{!! $moon !!}</button>
 @endif

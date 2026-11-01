@@ -79,8 +79,8 @@
           <a href="/about" class="nav-link" @if ($nav_active === 'about') aria-current="page" @endif>{{ __('site::layout.nav_about') }}</a>
         </nav>
 
-        <div class="ml-auto flex items-center gap-2 sm:gap-3">
-          <button type="button" data-open-dialog="search-dialog" aria-label="{{ __('site::layout.search_open') }}" class="inline-flex size-10 items-center justify-center rounded-full text-fg transition-colors hover:bg-fill">@include('site::partials.icon', ['name' => 'search', 'class' => 'size-5'])</button>
+        <div class="ml-auto flex items-center gap-0.5 min-[400px]:gap-2 sm:gap-3">
+          <button type="button" data-open-dialog="search-dialog" aria-label="{{ __('site::layout.search_open') }}" class="inline-flex size-9 items-center justify-center rounded-full text-fg transition-colors hover:bg-fill min-[400px]:size-10">@include('site::partials.icon', ['name' => 'search', 'class' => 'size-5'])</button>
           @include('site::partials.mode-toggle')
           {{-- Account: a guest gets the auth sheet; a member gets their menu (phones use the Menu sheet instead) --}}
           @if ($acct)
@@ -91,7 +91,7 @@
           {{-- Language toggle: `?lang=` is remembered by the SetLocale middleware --}}
           <span class="flex items-center overflow-hidden rounded-full border border-line text-xs font-semibold leading-none" role="group" aria-label="{{ __('site::layout.language') }}">
             @foreach (\Modules\Site\Site::LOCALES as $code => $label)
-              <a href="{{ \Modules\Site\Site::localeUrl($code) }}" hreflang="{{ $code }}" lang="{{ $code }}" rel="nofollow" class="px-3 py-2 transition-colors {{ $code === $locale ? 'bg-action text-action-fg' : 'text-muted-fg hover:text-fg' }}" @if ($code === $locale) aria-current="true" @endif>{{ $label }}</a>
+              <a href="{{ \Modules\Site\Site::localeUrl($code) }}" hreflang="{{ $code }}" lang="{{ $code }}" rel="nofollow" class="px-2.5 py-2 transition-colors min-[400px]:px-3 {{ $code === $locale ? 'bg-action text-action-fg' : 'text-muted-fg hover:text-fg' }}" @if ($code === $locale) aria-current="true" @endif>{{ $label }}</a>
             @endforeach
           </span>
           <span class="hidden lg:block">@include('site::partials.cta', ['kind' => 'consult', 'class' => 'btn-sm', 'fx' => 'glow', 'ctaShort' => __('site::layout.nav_consult')])</span>

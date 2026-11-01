@@ -19,6 +19,8 @@ interface Service {
   title_bn: string
   summary: string
   summary_bn: string
+  price: string
+  price_bn: string
   description: string
   description_bn: string
   benefits: string[]
@@ -28,11 +30,11 @@ interface Service {
   active: boolean
 }
 
-const blank = (): Service => ({ slug: '', title: '', title_bn: '', summary: '', summary_bn: '', description: '', description_bn: '', benefits: [], benefits_bn: [], image: '', gallery: [], active: true })
+const blank = (): Service => ({ slug: '', title: '', title_bn: '', summary: '', summary_bn: '', price: '', price_bn: '', description: '', description_bn: '', benefits: [], benefits_bn: [], image: '', gallery: [], active: true })
 const lines = (list: string[]) => (list ?? []).join('\n')
 const toList = (text: string) => text.split('\n')
 
-// Site → Other services: Car, Solar, Lift and any others. They show only in the footer ("Other services") and on /services/{slug}.
+// Site → Other services: Lift, Generator and any others. They show as marketing cards on the home page, in the footer ("Other services") and on /services/{slug}.
 export function ServicesPage() {
   const [items, setItems] = useState<Service[] | null>(null)
   const [busy, setBusy] = useState(false)
@@ -72,7 +74,7 @@ export function ServicesPage() {
     <div className="grid gap-6">
       <PageHeader
         title="Other services"
-        description="Car, Solar, Lift and the like. They are listed in the footer under “Other services” and get a simple page each; turn one off to hide it."
+        description="Lift, Generator and the like. Each becomes a card on the home page (with Chat on WhatsApp and Call buttons that use your contact numbers from Settings), a link in the footer and a simple page of its own. Add as many as you need; turn one off to hide it."
         actions={<Button onClick={() => void save()} disabled={busy}>{busy ? 'Saving…' : 'Save services'}</Button>}
       />
       {message && <Alert variant={message === 'Saved.' ? 'success' : 'destructive'}>{message}</Alert>}
@@ -97,12 +99,14 @@ export function ServicesPage() {
               <Field id={`tb-${i}`} label="Title (বাংলা)"><Input id={`tb-${i}`} lang="bn" value={s.title_bn} onChange={(e) => set(i, { title_bn: e.target.value })} /></Field>
               <Field id={`s-${i}`} label="Short description (English)"><Textarea id={`s-${i}`} rows={2} value={s.summary} onChange={(e) => set(i, { summary: e.target.value })} /></Field>
               <Field id={`sb-${i}`} label="Short description (বাংলা)"><Textarea id={`sb-${i}`} lang="bn" rows={2} value={s.summary_bn} onChange={(e) => set(i, { summary_bn: e.target.value })} /></Field>
+              <Field id={`p-${i}`} label="Price on the card (English)" hint="Optional, e.g. “From ৳ 8 Lakh”. Leave empty to show no price."><Input id={`p-${i}`} value={s.price} onChange={(e) => set(i, { price: e.target.value })} /></Field>
+              <Field id={`pb-${i}`} label="Price on the card (বাংলা)"><Input id={`pb-${i}`} lang="bn" value={s.price_bn} onChange={(e) => set(i, { price_bn: e.target.value })} /></Field>
               <Field id={`d-${i}`} label="Details (English)" hint="A blank line starts a new paragraph."><Textarea id={`d-${i}`} rows={5} value={s.description} onChange={(e) => set(i, { description: e.target.value })} /></Field>
               <Field id={`db-${i}`} label="Details (বাংলা)"><Textarea id={`db-${i}`} lang="bn" rows={5} value={s.description_bn} onChange={(e) => set(i, { description_bn: e.target.value })} /></Field>
               <Field id={`b-${i}`} label="Benefits (English)" hint="One per line, 3–4 works best."><Textarea id={`b-${i}`} rows={4} value={lines(s.benefits)} onChange={(e) => set(i, { benefits: toList(e.target.value) })} /></Field>
               <Field id={`bb-${i}`} label="Benefits (বাংলা)"><Textarea id={`bb-${i}`} lang="bn" rows={4} value={lines(s.benefits_bn)} onChange={(e) => set(i, { benefits_bn: toList(e.target.value) })} /></Field>
             </div>
-            <Field id={`i-${i}`} label="Hero image" hint="Wide photo; text sits on its left side."><ImageUpload value={s.image} onChange={(image) => set(i, { image })} /></Field>
+            <Field id={`i-${i}`} label="Image" hint="Wide photo (about 16:9). It is the card photo on the home page and the hero on the service page."><ImageUpload value={s.image} onChange={(image) => set(i, { image })} /></Field>
             <div className="grid gap-2">
               <p className="text-sm font-medium">Gallery (optional)</p>
               <div className="grid gap-4 sm:grid-cols-3">
