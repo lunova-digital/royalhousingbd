@@ -118,9 +118,6 @@
               @endif
             </a>
             <p class="mt-4 text-[15px] leading-relaxed text-white/70">{{ $settings['about_text'] ? \Illuminate\Support\Str::words($settings['about_text'], 18) : __('site::layout.footer_blurb_short') }}</p>
-            @if ($footerApp = \Modules\Site\Site::app())
-              <a href="{{ $footerApp['url'] }}" download="{{ $footerApp['name'] }}" class="app-badge app-badge-sm mt-5">@include('site::partials.icon', ['name' => 'smartphone', 'class' => 'size-5']) {{ __('site::layout.app_footer') }} @include('site::partials.icon', ['name' => 'download', 'class' => 'size-4 opacity-80'])</a>
-            @endif
           </div>
           <div class="mt-6 flex flex-col gap-3 sm:flex-row lg:mt-0 lg:shrink-0">
             @include('site::partials.cta', ['kind' => 'wa'])

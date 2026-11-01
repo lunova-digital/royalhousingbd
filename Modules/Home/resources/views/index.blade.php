@@ -215,7 +215,10 @@
       <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-fill text-accent-text">@include('site::partials.icon', ['name' => 'file-check', 'class' => 'size-6'])</span>
       <div><h2 class="font-display text-[26px] leading-tight text-fg sm:text-[30px]">{{ __('home::index.brochure_title') }}</h2><p class="mt-1.5 max-w-xl text-[15px] text-muted-fg">{{ __('home::index.brochure_text') }}</p></div>
     </div>
-    <a href="{{ $brochure['url'] }}" download="{{ $brochure['name'] }}" class="btn-consult shrink-0">@include('site::partials.icon', ['name' => 'download', 'class' => 'size-4']) {{ __('home::index.brochure_download') }} <span class="font-normal opacity-80">({{ __('home::index.brochure_pdf', ['size' => $brochure['size']]) }})</span></a>
+    <div class="w-full shrink-0 sm:w-auto">
+      <a href="{{ $brochure['url'] }}" download="{{ $brochure['name'] }}" class="btn-consult w-full sm:w-auto">@include('site::partials.icon', ['name' => 'download', 'class' => 'size-4']) {{ __('home::index.brochure_download') }}</a>
+      <p class="mt-2 text-center text-xs text-muted-fg">{{ __('home::index.brochure_pdf', ['size' => $brochure['size']]) }}</p>
+    </div>
   </div>
 </section>
 @endif
