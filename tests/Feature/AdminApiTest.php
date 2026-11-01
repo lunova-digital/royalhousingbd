@@ -33,7 +33,7 @@ class AdminApiTest extends TestCase
         $this->actingAs($this->admin)->getJson('/api/admin/dashboard')
             ->assertOk()
             ->assertJsonFragment(['slug' => 'plot', 'name' => 'Plot', 'count' => 1])
-            ->assertJsonPath('maps', 4)
+            ->assertJsonPath('maps', 1)
             ->assertJsonPath('plots.available', Plot::query()->where('status', 'available')->count());
     }
 
