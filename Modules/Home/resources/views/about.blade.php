@@ -81,11 +81,4 @@
   </div>
 </section>
 @endif
-
-<section class="container-x pb-16 lg:pb-24">
-  <div class="on-dark flex flex-col gap-6 rounded-[28px] bg-ink-950 p-6 text-white sm:p-10 lg:flex-row lg:items-center lg:justify-between">
-    <div><h2 class="font-display text-[32px] leading-[1.12]">{{ __('home::about.cta_title') }}</h2><p class="mt-2 max-w-lg text-white/70">{{ __('home::about.cta_text') }}</p></div>
-    <div class="flex flex-col gap-3 sm:flex-row lg:shrink-0">@include('site::partials.cta', ['kind' => 'wa'])@include('site::partials.cta', ['kind' => 'consult', 'dark' => true])</div>
-  </div>
-</section>
 @endsection

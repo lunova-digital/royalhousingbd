@@ -678,3 +678,62 @@ for (const form of document.querySelectorAll<HTMLFormElement>('[data-search-sugg
   // Back from the results (bfcache): never return to an open modal.
   window.addEventListener('pageshow', (e) => e.persisted && form.closest('dialog')?.close())
 }
+
+// Notifications: a guest's red number is what was published after they last opened the bell (kept in their browser).
+// Opening the panel marks everything read; the notices that were new stay highlighted until it is closed.
+const bell = document.querySelector<HTMLButtonElement>('[data-notif-open]')
+const panel = document.querySelector<HTMLDialogElement>('[data-notif-dialog]')
+if (bell && panel) {
+  const badge = bell.querySelector<HTMLElement>('[data-notif-badge]')
+  const rows = Array.from(panel.querySelectorAll<HTMLElement>('[data-notif-t]'))
+  const KEY = 'rh-notif-seen'
+  const seen = () => {
+    try {
+      return Number(localStorage.getItem(KEY)) || 0
+    } catch {
+      return 0
+    }
+  }
+  const unread = () => rows.filter((row) => Number(row.dataset.notifT) > seen()).length
+  const paint = () => {
+    const n = unread()
+    if (badge) {
+      badge.textContent = n > 9 ? '9+' : String(n)
+      badge.hidden = n === 0
+    }
+    if (n) bell.setAttribute('data-unread', '')
+    else bell.removeAttribute('data-unread')
+    bell.setAttribute('aria-label', n ? (bell.dataset.labelUnread ?? '').replace(':n', String(n)) : (bell.dataset.label ?? ''))
+  }
+  const place = () => {
+    // Desktop: a card right under the bell. Phones: the CSS bottom sheet.
+    if (window.innerWidth < 640) {
+      panel.style.top = panel.style.left = ''
+      return
+    }
+    const r = bell.getBoundingClientRect()
+    const width = Math.min(384, window.innerWidth - 16)
+    panel.style.top = `${Math.round(r.bottom + 8)}px`
+    panel.style.left = `${Math.max(8, Math.min(window.innerWidth - width - 8, Math.round(r.right - width)))}px`
+  }
+  bell.addEventListener('click', () => {
+    if (panel.open) return panel.close()
+    for (const row of rows) row.classList.toggle('is-new', Number(row.dataset.notifT) > seen())
+    const newest = Math.max(0, ...rows.map((row) => Number(row.dataset.notifT)))
+    try {
+      localStorage.setItem(KEY, String(Math.max(newest, seen())))
+    } catch {
+      /* storage blocked: the number comes back next page */
+    }
+    paint()
+    place()
+    panel.showModal()
+    panel.querySelector<HTMLElement>('.notif-list')?.scrollTo({ top: 0 })
+  })
+  panel.addEventListener('close', () => {
+    for (const row of rows) row.classList.remove('is-new')
+  })
+  window.addEventListener('resize', () => panel.open && place())
+  window.addEventListener('storage', (event) => event.key === KEY && paint())
+  paint()
+}

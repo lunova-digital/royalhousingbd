@@ -29,7 +29,7 @@ class Settings
         'float_whatsapp', 'float_consult',
         // The site's colour theme (emerald | onyx | navy); ?theme=… previews the others for the client.
         'theme_default',
-        'about_title', 'about_story', 'about_stats', 'show_team', 'team_members', 'partners',
+        'notices_seeded', 'about_title', 'about_story', 'about_stats', 'show_team', 'team_members', 'partners',
         // Legal pages
         'privacy_text', 'terms_text',
         // Free consultation availability (Modules\Consultation\Availability holds the defaults)

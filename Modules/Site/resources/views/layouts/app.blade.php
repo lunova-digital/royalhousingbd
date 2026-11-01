@@ -80,7 +80,7 @@
         </nav>
 
         <div class="ml-auto flex items-center gap-0.5 min-[400px]:gap-2 sm:gap-3">
-          <button type="button" data-open-dialog="search-dialog" aria-label="{{ __('site::layout.search_open') }}" class="max-sm:hidden inline-flex size-9 items-center justify-center rounded-full text-fg transition-colors hover:bg-fill min-[400px]:size-10">@include('site::partials.icon', ['name' => 'search', 'class' => 'size-5'])</button>
+          @include('site::partials.notif-bell')
           @include('site::partials.mode-toggle')
           {{-- Account: a guest gets the auth sheet; a member gets their menu (phones use the Menu sheet instead) --}}
           @if ($acct)
@@ -263,13 +263,7 @@
       </div>
     </dialog>
 
-    {{-- Search overlay: the same type filter + keyword form as before --}}
-    <dialog id="search-dialog" class="search-dialog" aria-label="{{ __('site::layout.search_title') }}">
-      <div class="p-4 sm:p-6">
-        <div class="mb-3 flex items-center justify-between"><h2 class="text-lg text-fg font-semibold">{{ __('site::layout.search_title') }}</h2><button type="button" data-dialog-close aria-label="{{ __('site::layout.close') }}" class="inline-flex size-9 items-center justify-center rounded-full text-muted-fg hover:bg-fill">@include('site::partials.icon', ['name' => 'x', 'class' => 'size-5'])</button></div>
-        @include('site::partials.search-form', ['autofocus' => true])
-      </div>
-    </dialog>
+    @include('site::partials.notif-dialog')
 
     @include('site::partials.share-popover')
     @unless ($acct)@include('account::partials.auth-dialog')@endunless

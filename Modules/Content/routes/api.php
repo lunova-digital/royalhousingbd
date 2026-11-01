@@ -9,6 +9,8 @@ use Modules\Content\Http\Controllers\TranslationController;
 $router->prefix('admin')->middleware('auth')->group(function (Router $router) {
     $router->get('ticker', [ContentController::class, 'ticker']);
     $router->put('ticker', [ContentController::class, 'saveTicker']);
+    $router->get('notices', [ContentController::class, 'notices']);
+    $router->put('notices', [ContentController::class, 'saveNotices']);
     $router->get('videos', [ContentController::class, 'videos']);
     $router->put('videos', [ContentController::class, 'saveVideos']);
     $router->get('texts', [TextController::class, 'index']);
