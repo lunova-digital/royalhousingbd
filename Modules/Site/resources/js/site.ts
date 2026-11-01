@@ -540,4 +540,5 @@ for (const form of document.querySelectorAll<HTMLFormElement>('[data-search-sugg
     if (!form.contains(e.target as Node)) close()
   })
   form.addEventListener('submit', close)
+  form.closest('dialog')?.addEventListener('close', close)
 }
