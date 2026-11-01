@@ -1,7 +1,7 @@
 {{-- Marketing for the Android app, just before the footer on every page. Hidden when the app file is not on the server. --}}
 @if ($app = \Modules\Site\Site::app())
 @php($mark = fn (string $class) => '<span class="logo-light">'.\Modules\Site\Site::logo('logo-mark', $class).'</span><span class="logo-dark">'.\Modules\Site\Site::logo('logo-mark-on-dark', $class).'</span>')
-<section class="container-x mt-14 reveal lg:mt-20" aria-labelledby="app-promo-title">
+<section class="container-x {{ $gap ?? 'mt-6 lg:mt-8' }} reveal" aria-labelledby="app-promo-title">
   <div class="app-promo">
     <div class="app-copy">
       <div class="app-id">

@@ -1,5 +1,8 @@
 @extends('site::layouts.app')
 
+{{-- The home page's sections carry their own bottom padding, so the app band needs no extra top margin here --}}
+@section('app_gap', 'mt-0')
+
 @section('content')
 @php($brochures = \Modules\Site\Site::brochures())
 @php($asset = fn ($p) => \Modules\Site\Site::asset($p))
