@@ -103,7 +103,7 @@
       @yield('content')
     </main>
 
-    @include('site::partials.app-promo')
+    @include('site::partials.app-promo', ['gap' => trim($__env->yieldContent('app_gap', 'mt-6 lg:mt-8'))])
 
     {{-- Footer --}}
     <footer class="mt-6 lg:mt-12">
