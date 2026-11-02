@@ -769,6 +769,45 @@ for (const form of document.querySelectorAll<HTMLFormElement>('[data-finder]')) 
     window.clearTimeout(timer)
     timer = window.setTimeout(refresh, 200)
   }
+  // The two pickers: a trigger that shows the choice, a menu of radios; one open at a time.
+  const pickers = [...form.querySelectorAll<HTMLElement>('[data-pick]')]
+  const shut = (except?: HTMLElement) => {
+    for (const pick of pickers) {
+      if (pick === except) continue
+      pick.querySelector<HTMLElement>('[data-pick-menu]')!.hidden = true
+      pick.querySelector('[data-pick-trigger]')?.setAttribute('aria-expanded', 'false')
+    }
+  }
+  for (const pick of pickers) {
+    const trigger = pick.querySelector<HTMLButtonElement>('[data-pick-trigger]')!
+    const menu = pick.querySelector<HTMLElement>('[data-pick-menu]')!
+    const value = pick.querySelector<HTMLElement>('[data-pick-value]')!
+    trigger.addEventListener('click', () => {
+      const open = menu.hidden
+      shut(open ? pick : undefined)
+      menu.hidden = !open
+      trigger.setAttribute('aria-expanded', String(open))
+      if (open) (menu.querySelector<HTMLInputElement>('input:checked') ?? menu.querySelector('input'))?.focus()
+    })
+    menu.addEventListener('change', (e) => {
+      const input = e.target as HTMLInputElement
+      value.textContent = input.closest('label')?.querySelector('span')?.textContent ?? ''
+      window.setTimeout(() => {
+        shut()
+        trigger.focus()
+      }, 120)
+    })
+    pick.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !menu.hidden) {
+        e.stopPropagation()
+        shut()
+        trigger.focus()
+      }
+    })
+  }
+  document.addEventListener('pointerdown', (e) => {
+    if (!(e.target as Element).closest('[data-pick]')) shut()
+  })
   form.addEventListener('change', later)
   form.querySelector('input[name=q]')?.addEventListener('input', later)
   refresh()

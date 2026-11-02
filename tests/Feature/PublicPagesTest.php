@@ -71,7 +71,7 @@ class PublicPagesTest extends TestCase
         $this->assertLessThan($all, $plots);
         $this->getJson('/projects/count?type=plot&q=zzzz-no-such-thing')->assertOk()->assertJson(['count' => 0]);
         $this->getJson('/projects/count?budget=0-5000000')->assertOk();
-        $this->get('/')->assertOk()->assertSee('data-finder', false)->assertSee('name="budget" value="0-', false)->assertSee('I am looking for');
+        $this->get('/')->assertOk()->assertSee('data-finder', false)->assertSee('name="budget" value="0-', false)->assertSee('Looking for');
     }
 
     public function test_budget_range_filter_compares_the_taka_amount(): void

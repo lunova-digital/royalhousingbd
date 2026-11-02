@@ -252,18 +252,34 @@ details[open] .faq-minus { display: block; }
     .chooser { inset: auto 24px 92px auto; width: 340px; border-radius: 20px; border: 1px solid var(--color-line); }
     .chooser[open] { animation: fade-in 0.15s ease-out; }
   }
-  .finder-label { @apply mb-2 block text-xs font-semibold tracking-wide text-muted-fg uppercase; }
-  .finder-chips { @apply flex flex-wrap gap-2; }
-  .finder-chip { @apply relative cursor-pointer; }
-  .finder-chip input { @apply absolute inset-0 size-full cursor-pointer opacity-0; }
-  .finder-chip span { @apply inline-flex min-h-10 items-center rounded-full border border-line bg-surface px-4 text-sm font-medium text-fg transition duration-200 select-none; }
-  .finder-chip:hover span { @apply border-action bg-fill; }
-  .finder-chip input:checked + span { @apply scale-[1.03] border-action bg-action text-action-fg; }
-  .finder-chip input:focus-visible + span { @apply ring-2 ring-action ring-offset-2; }
-  .finder-hint:empty { @apply hidden; }
+  .finder-bar { @apply grid gap-2 rounded-[28px] bg-surface p-2 shadow-lift sm:flex sm:items-stretch sm:gap-0 sm:rounded-full sm:p-1.5; }
+  .finder-field { @apply relative flex min-w-0 items-center gap-3 rounded-2xl px-4 py-2.5 sm:flex-1 sm:rounded-full sm:py-2; }
+  .finder-field[data-pick] { @apply p-0 sm:flex-none sm:basis-[12.5rem]; }
+  .finder-keyword { @apply border border-line bg-fill transition-colors duration-200 sm:min-w-0 sm:flex-[1.4] sm:border-0 sm:bg-transparent; }
+  .finder-keyword:focus-within { @apply border-action bg-surface sm:bg-fill; }
+  .finder-ico { @apply grid size-9 shrink-0 place-items-center rounded-full bg-fill text-action transition-colors; }
+  .finder-caption { @apply block text-[11px] leading-none font-semibold tracking-wide text-muted-fg uppercase; }
+  .finder-value { @apply mt-1 block truncate text-[15px] leading-tight font-semibold text-fg; }
+  .finder-trigger { @apply flex w-full items-center gap-3 rounded-2xl border border-line px-4 py-2.5 transition duration-200 sm:rounded-full sm:border-0 sm:py-2; }
+  .finder-trigger:hover, .finder-trigger[aria-expanded='true'] { @apply bg-fill; }
+  .finder-trigger:hover .finder-ico, .finder-trigger[aria-expanded='true'] .finder-ico { @apply bg-surface; }
+  .finder-trigger:focus-visible { @apply ring-2 ring-action ring-inset; }
+  .finder-chev { @apply shrink-0 text-muted-fg transition-transform duration-200; }
+  .finder-trigger[aria-expanded='true'] .finder-chev { @apply rotate-180; }
+  .finder-field[data-pick]::after { content: ''; @apply pointer-events-none absolute top-1/4 -right-px hidden h-1/2 w-px bg-line sm:block; }
+  .finder-menu { @apply absolute inset-x-0 top-[calc(100%+0.5rem)] z-[60] max-h-[min(22rem,60svh)] overflow-y-auto rounded-2xl border border-line bg-surface p-1.5 shadow-2xl sm:right-auto sm:min-w-[17rem]; transform-origin: top left; animation: finder-pop 0.16s ease-out; }
+  .finder-menu[hidden] { display: none; }
+  .finder-option { @apply relative flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-xl px-3.5 text-[15px] font-medium text-fg transition-colors; }
+  .finder-option:hover { @apply bg-fill; }
+  .finder-option input { @apply absolute size-px opacity-0; }
+  .finder-option:has(input:checked) { @apply bg-fill font-semibold; }
+  .finder-option:has(input:focus-visible) { @apply ring-2 ring-action ring-inset; }
+  .finder-tick { @apply text-action opacity-0 transition-opacity; }
+  .finder-option:has(input:checked) .finder-tick { @apply opacity-100; }
+  .finder-go { @apply inline-flex h-14 items-center justify-center gap-2 rounded-2xl bg-action px-6 text-[15px] font-semibold text-action-fg transition duration-200 hover:bg-action-hover active:scale-[0.98] sm:ml-1 sm:min-w-[12rem] sm:rounded-full; }
+  .finder-go:focus-visible { @apply ring-2 ring-action ring-offset-2 ring-offset-surface; }
+  .finder-hint { @apply min-h-0; }
   .finder[data-busy] [data-finder-label] { @apply opacity-60; }
-  .finder[data-empty] .finder-hint { @apply text-fg; }
-  .finder-input:focus-within { @apply border-action bg-surface; }
   .suggest { @apply absolute inset-x-0 top-full z-50 mt-2 max-h-[min(24rem,60svh)] overflow-y-auto rounded-2xl border border-line bg-surface p-1.5 text-left text-fg shadow-2xl; }
   .suggest[hidden] { display: none; }
   .suggest-head { @apply px-3 pt-2 pb-1 text-xs font-semibold tracking-wide text-muted-fg uppercase; }
@@ -527,7 +543,7 @@ html:lang(bn) .legal-prose { line-height: 1.95; }
 /* ---- Depth: a faint grain on the dark bands and a soft accent glow behind the hero ---- */
 .bg-ink-950.on-dark { position: relative; isolation: isolate; }
 .bg-ink-950.on-dark::after { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: 0.035; mix-blend-mode: soft-light; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
-.hero-glow { position: relative; isolation: isolate; overflow-x: clip; }
+.hero-glow { position: relative; isolation: isolate; overflow-x: clip; z-index: 5; }
 .hero-glow::before { content: ''; position: absolute; inset: -60px -10% auto -10%; height: 70%; z-index: -1; pointer-events: none; background: radial-gradient(60% 70% at 50% 20%, rgb(var(--accent-rgb) / 0.26), transparent 70%); }
 
 
@@ -654,3 +670,5 @@ a.notif-item:hover .notif-go { transform: translateX(3px); color: var(--color-fg
   .app-chip-b { top: 14rem; right: -2.6rem; }
 }
 @media (prefers-reduced-motion: reduce) { .app-phone, .app-chip { animation: none; } }
+
+@keyframes finder-pop { from { opacity: 0; transform: translateY(-6px) scale(0.98); } to { opacity: 1; transform: none; } }
