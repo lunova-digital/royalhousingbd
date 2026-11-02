@@ -32,8 +32,8 @@
         @include('site::partials.cta', ['kind' => 'wa'])
         @include('site::partials.cta', ['kind' => 'consult', 'dark' => true])
       </div>
-      <div class="mt-8 max-w-2xl" aria-label="{{ __('home::index.hero_search_label') }}">
-        @include('site::partials.search-form', ['pill' => true])
+      <div class="mt-8 max-w-3xl" aria-label="{{ __('home::index.hero_search_label') }}">
+        @include('site::partials.hero-finder')
       </div>
       @if ($stats)
         <dl class="mt-7 grid grid-cols-3 divide-x divide-white/20 sm:flex">

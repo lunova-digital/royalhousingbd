@@ -252,6 +252,18 @@ details[open] .faq-minus { display: block; }
     .chooser { inset: auto 24px 92px auto; width: 340px; border-radius: 20px; border: 1px solid var(--color-line); }
     .chooser[open] { animation: fade-in 0.15s ease-out; }
   }
+  .finder-label { @apply mb-2 block text-xs font-semibold tracking-wide text-muted-fg uppercase; }
+  .finder-chips { @apply flex flex-wrap gap-2; }
+  .finder-chip { @apply relative cursor-pointer; }
+  .finder-chip input { @apply absolute inset-0 size-full cursor-pointer opacity-0; }
+  .finder-chip span { @apply inline-flex min-h-10 items-center rounded-full border border-line bg-surface px-4 text-sm font-medium text-fg transition duration-200 select-none; }
+  .finder-chip:hover span { @apply border-action bg-fill; }
+  .finder-chip input:checked + span { @apply scale-[1.03] border-action bg-action text-action-fg; }
+  .finder-chip input:focus-visible + span { @apply ring-2 ring-action ring-offset-2; }
+  .finder-hint:empty { @apply hidden; }
+  .finder[data-busy] [data-finder-label] { @apply opacity-60; }
+  .finder[data-empty] .finder-hint { @apply text-fg; }
+  .finder-input:focus-within { @apply border-action bg-surface; }
   .suggest { @apply absolute inset-x-0 top-full z-50 mt-2 max-h-[min(24rem,60svh)] overflow-y-auto rounded-2xl border border-line bg-surface p-1.5 text-left text-fg shadow-2xl; }
   .suggest[hidden] { display: none; }
   .suggest-head { @apply px-3 pt-2 pb-1 text-xs font-semibold tracking-wide text-muted-fg uppercase; }

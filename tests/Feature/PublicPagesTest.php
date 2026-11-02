@@ -63,6 +63,17 @@ class PublicPagesTest extends TestCase
         $this->get('/plot')->assertOk()->assertSee('name="features[]"', false)->assertSee('Boundary wall')->assertDontSee('Swimming pool');
     }
 
+    public function test_the_hero_finder_counts_what_its_choices_match(): void
+    {
+        $all = $this->getJson('/projects/count')->assertOk()->json('count');
+        $this->assertGreaterThan(0, $all);
+        $plots = $this->getJson('/projects/count?type=plot')->assertOk()->json('count');
+        $this->assertLessThan($all, $plots);
+        $this->getJson('/projects/count?type=plot&q=zzzz-no-such-thing')->assertOk()->assertJson(['count' => 0]);
+        $this->getJson('/projects/count?budget=0-5000000')->assertOk();
+        $this->get('/')->assertOk()->assertSee('data-finder', false)->assertSee('name="budget" value="0-', false)->assertSee('I am looking for');
+    }
+
     public function test_budget_range_filter_compares_the_taka_amount(): void
     {
         // Demo prices: duplex ৳ 4.5 Crore, corner plot ৳ 35 Lakh / katha, resort share ৳ 25 Lakh; the flat is "call for price".

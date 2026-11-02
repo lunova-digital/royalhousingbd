@@ -655,7 +655,7 @@ for (const form of document.querySelectorAll<HTMLFormElement>('[data-search-sugg
   input.addEventListener('focus', () => {
     if (input.value.trim().length >= 2 && panel.hidden) load()
   })
-  for (const select of form.querySelectorAll('select')) select.addEventListener('change', () => input.value.trim().length >= 2 && load())
+  for (const select of form.querySelectorAll('select, input[type=radio]')) select.addEventListener('change', () => input.value.trim().length >= 2 && load())
   input.addEventListener('keydown', (e) => {
     const items = options()
     if (e.key === 'Escape' && !panel.hidden) {
@@ -736,4 +736,40 @@ if (bell && panel) {
   window.addEventListener('resize', () => panel.open && place())
   window.addEventListener('storage', (event) => event.key === KEY && paint())
   paint()
+}
+
+// Homepage finder: the button says how many properties the chips and keyword match, live.
+for (const form of document.querySelectorAll<HTMLFormElement>('[data-finder]')) {
+  const label = form.querySelector<HTMLElement>('[data-finder-label]')
+  const hint = form.querySelector<HTMLElement>('[data-finder-hint]')
+  const labels = JSON.parse(form.dataset.finderLabels ?? '{}') as Record<'show' | 'single' | 'all' | 'none' | 'hint', string>
+  if (!label || !hint) continue
+  const fmt = new Intl.NumberFormat(document.documentElement.lang || 'en')
+  let aborter: AbortController | null = null
+  let timer = 0
+
+  const refresh = () => {
+    aborter?.abort()
+    aborter = new AbortController()
+    const params = new URLSearchParams()
+    for (const [k, v] of new FormData(form)) if (typeof v === 'string' && v) params.set(k, v)
+    form.dataset.busy = ''
+    fetch(`/projects/count?${params}`, { signal: aborter.signal, headers: { Accept: 'application/json' } })
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then(({ count }: { count: number }) => {
+        delete form.dataset.busy
+        const n = fmt.format(count)
+        label.textContent = count === 0 ? labels.all : (count === 1 ? labels.single : labels.show).replace(':count', n)
+        hint.textContent = count === 0 ? `${labels.none}. ${labels.hint}` : ''
+        form.toggleAttribute('data-empty', count === 0)
+      })
+      .catch(() => {})
+  }
+  const later = () => {
+    window.clearTimeout(timer)
+    timer = window.setTimeout(refresh, 200)
+  }
+  form.addEventListener('change', later)
+  form.querySelector('input[name=q]')?.addEventListener('input', later)
+  refresh()
 }

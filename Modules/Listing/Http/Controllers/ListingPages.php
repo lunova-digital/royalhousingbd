@@ -82,6 +82,17 @@ class ListingPages
         ]));
     }
 
+    /** How many published listings match the hero finder's choices so far (type, budget, keyword), as JSON. */
+    public function count(Request $request): JsonResponse
+    {
+        $q = trim(mb_substr((string) $request->query('q', ''), 0, 80));
+        $type = ListingType::bySlug((string) $request->query('type')) ? (string) $request->query('type') : null;
+        $range = Price::parseRange($request->query('budget'));
+        $page = $this->listings->search(['q' => $q, 'type' => $type, 'published' => true, 'budget_min' => $range[0] ?? 0, 'budget_max' => $range[1] ?? 0], 1);
+
+        return response()->json(['count' => $page->total()]);
+    }
+
     /** Search-as-you-type for the search bar: a few matching listings and areas, as JSON. */
     public function suggest(Request $request): JsonResponse
     {
