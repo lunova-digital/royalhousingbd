@@ -32,7 +32,7 @@
         @include('site::partials.cta', ['kind' => 'wa'])
         @include('site::partials.cta', ['kind' => 'consult', 'dark' => true])
       </div>
-      <div class="mt-8 max-w-3xl" aria-label="{{ __('home::index.hero_search_label') }}">
+      <div class="mt-8 max-w-4xl" aria-label="{{ __('home::index.hero_search_label') }}">
         @include('site::partials.hero-finder')
       </div>
       @if ($stats)
