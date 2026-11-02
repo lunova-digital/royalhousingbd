@@ -153,4 +153,14 @@ class SavedProfileTest extends TestCase
         $this->put('/account/profile/password', ['password' => 'first-password', 'password_confirmation' => 'first-password'])->assertSessionHasNoErrors();
         $this->assertTrue($google->fresh()->hasPassword());
     }
+
+    public function test_the_header_has_an_account_icon_on_phones_for_guests_and_members(): void
+    {
+        // A guest: the login icon is in the header itself (no need to open the Menu sheet), on every screen size
+        $this->get('/')->assertOk()->assertSee('data-auth-open="login" aria-label', false)->assertDontSee('hidden size-10 items-center justify-center rounded-full text-fg transition-colors hover:bg-fill lg:inline-flex', false);
+
+        // A member: their avatar in the header goes straight to the profile on phones (the dropdown stays on desktop)
+        $this->login();
+        $this->get('/')->assertOk()->assertSee('href="/account/profile" aria-label', false)->assertSee('data-user-menu', false);
+    }
 }

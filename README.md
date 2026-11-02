@@ -148,15 +148,17 @@ tests/Feature/           cross-module tests: public pages + admin API
   `Modules/Masterplan/resources/js/plan-map.ts` places the SVG as a Leaflet
   (CRS.Simple) overlay and paints each group by status with classes; it is the
   core shared by the public map and the admin builder.
-- The Dhaka Icon City map is one SVG for the whole project
-  (`database/seeders/assets/layouts/dhaka-icon-city.svg`): the project plan as an
-  embedded WebP base with 327 traced `plan-plot` groups on top (fill-opacity keeps the
-  printed plot numbers readable under the status colour). Its brochure is
-  `database/seeders/assets/brochures/dhaka-icon-city-brochure.pdf`. `ProjectSeeder`
-  loads both (via `DemoSeeder` on a fresh install, and as a deploy hook on a live site,
-  where it swaps the old four demo maps once and then leaves the maps to the client);
-  it attaches the brochure to the plot listing. Plot numbers, prices and availability
-  are sample data: set the real ones in the admin builder.
+- The Dhaka Icon City map is one pure-vector SVG for the whole project
+  (`database/seeders/assets/layouts/dhaka-icon-city.svg`), rebuilt from the project plan PDF's own vector shapes: a
+  base layer (roads, river, parks, mixed-use areas), then 353 `plan-plot` groups (every plot its own exact polygon,
+  tapped on its own shape), then the lettering (`#plot-labels` for the numbers and sizes, hidden when zoomed far out;
+  road and area names stay). The static layers carry `class="map-static"` so they never take taps. The map is never
+  rotated: on a phone it fills the canvas height and is dragged sideways. `dhaka-icon-city.plots.json` holds each
+  plot's printed number and size (read from the plan) and its block; stored numbers are `block-number` (e.g. `7-29`)
+  because the admin requires them to be unique. `ProjectSeeder` loads the map (via `DemoSeeder` on a fresh install,
+  and as a deploy hook on a live site, where it swaps the old demo maps once and upgrades the first version of this map
+  once, tracked by the `project_map_version` setting), and attaches the brochure to the plot listing. Prices and
+  availability are sample data: set the real ones in the admin builder.
 
 ## Offers
 

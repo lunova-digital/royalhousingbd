@@ -82,11 +82,12 @@
         <div class="ml-auto flex items-center gap-0.5 min-[400px]:gap-2 sm:gap-3">
           @include('site::partials.notif-bell')
           @include('site::partials.mode-toggle')
-          {{-- Account: a guest gets the auth sheet; a member gets their menu (phones use the Menu sheet instead) --}}
+          {{-- Account, on every screen: a guest opens the login sheet; a member gets their menu on desktop and a link to their profile on phones --}}
           @if ($acct)
             @include('account::partials.user-menu')
+            <a href="/account/profile" aria-label="{{ __('account::auth.menu_profile') }}" class="inline-flex size-9 items-center justify-center rounded-full ring-1 ring-line transition-shadow hover:ring-action min-[400px]:size-10 lg:hidden">@include('account::partials.avatar', ['member' => $acct, 'size' => 30])</a>
           @else
-            <button type="button" data-auth-open="login" aria-label="{{ __('account::auth.header_login') }}" class="hidden size-10 items-center justify-center rounded-full text-fg transition-colors hover:bg-fill lg:inline-flex">@include('site::partials.icon', ['name' => 'user-circle', 'class' => 'size-[22px]'])</button>
+            <button type="button" data-auth-open="login" aria-label="{{ __('account::auth.header_login') }}" class="inline-flex size-9 items-center justify-center rounded-full text-fg transition-colors hover:bg-fill min-[400px]:size-10 lg:size-10">@include('site::partials.icon', ['name' => 'user-circle', 'class' => 'size-[22px]'])</button>
           @endif
           {{-- Language toggle: `?lang=` is remembered by the SetLocale middleware --}}
           <span class="flex items-center overflow-hidden rounded-full border border-line text-xs font-semibold leading-none" role="group" aria-label="{{ __('site::layout.language') }}">
