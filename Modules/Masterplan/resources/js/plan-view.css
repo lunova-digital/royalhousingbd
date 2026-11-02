@@ -44,6 +44,10 @@ html:lang(bn) .plan-title { line-height: 1.5; }
 /* ---- The drawing: only plots take taps ---- */
 svg.plan * { pointer-events: none; }
 svg.plan .plan-hit { pointer-events: all; fill: transparent; stroke: none; }
+/* Zoomed far out, the tiny plot numbers are hidden (road and area names stay). */
+.plan-app[data-labels-hidden] #plot-labels { display: none; }
+/* A plot is tapped on its own shape; the base map and the lettering are never tap targets. */
+svg.plan .plan-plot :is(path, polygon, rect, circle, ellipse, polyline):not(.plan-hit) { pointer-events: all; }
 svg.plan .plan-plot { cursor: pointer; transition: opacity 0.15s; outline: none; }
 svg.plan .plan-plot.is-empty { cursor: default; }
 svg.plan .plan-plot :is(path, polygon, rect, circle, ellipse, polyline):not(.plan-hit) { transition: fill 0.15s, opacity 0.15s; }

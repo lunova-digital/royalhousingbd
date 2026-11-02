@@ -10,6 +10,11 @@
   pointer-events: visiblePainted;
 }
 
+.leaflet-pane > svg.plan-layout .map-static,
+.leaflet-pane > svg.plan-layout .map-static * {
+  pointer-events: none;
+}
+
 .plan-layout .plan-plot text,
 .plan-layout .plan-plot tspan {
   pointer-events: none;

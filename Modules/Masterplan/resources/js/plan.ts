@@ -2,7 +2,8 @@
 //
 //  - The layout is an inline SVG inside one transformed layer, moved by `panzoom` (inertia, pinch, wheel/trackpad at
 //    the cursor, double-tap). Panning only changes that layer's CSS transform: no per-move JS state, no re-render.
-//  - Portrait screens rotate the whole drawing 90° (its text is counter-rotated so it stays upright).
+//  - The drawing is never rotated: north stays up on every screen. On a phone the map fills the height of the canvas and
+//    is dragged sideways; pinch zooms in.
 //  - A tap is a pointer that moved < 6px and lived < 300ms; anything else is a drag and never selects a plot.
 //  - Details live in a three-snap bottom sheet on phones and a sticky side panel on desktop.
 //  - Every word comes from Blade (data-labels / plan JSON), never from this file.
@@ -104,7 +105,6 @@ async function boot(app: HTMLElement) {
   const compass = q('[data-compass-arrow]')
   const coach = q('[data-coach]')
   const mobile = window.matchMedia('(max-width: 1023.98px)')
-  const portrait = window.matchMedia('(max-width: 767.98px), (orientation: portrait)')
 
   let plan = JSON.parse(document.getElementById('plan-data')?.textContent ?? '{}') as Plan
   let svg: SVGSVGElement | null = null
@@ -210,13 +210,6 @@ async function boot(app: HTMLElement) {
         continue
       }
       const box = g.getBBox()
-      const hit = document.createElementNS(SVG_NS, 'rect')
-      hit.setAttribute('class', 'plan-hit')
-      hit.setAttribute('x', String(box.x - 2))
-      hit.setAttribute('y', String(box.y - 2))
-      hit.setAttribute('width', String(box.width + 4))
-      hit.setAttribute('height', String(box.height + 4))
-      g.prepend(hit)
       g.setAttribute('tabindex', '0')
       g.setAttribute('role', 'button')
       g.setAttribute('data-plot-id', String(data.id))
@@ -255,7 +248,7 @@ async function boot(app: HTMLElement) {
   // ---- rotation, fit and the pan/zoom engine --------------------------------------------------------------------
 
   function applyRotation() {
-    rotated = portrait.matches
+    rotated = false
     const panW = rotated ? layoutH : layoutW
     const panH = rotated ? layoutW : layoutH
     pan.style.width = `${panW}px`
@@ -322,12 +315,12 @@ async function boot(app: HTMLElement) {
     instance.moveTo(x, y)
   }
 
-  // Phones start close enough that an average plot is ≥ 28px on its short side, centred on the busiest patch of
+  // Phones start with the map filling the canvas height (drag sideways for the rest), centred on the busiest patch of
   // available plots; desktop starts fitted to the whole masterplan.
   function initialView() {
     if (!instance) return
     let scale = fit
-    if (mobile.matches) scale = clamp(Math.max(fit, MIN_PLOT_PX / shortSide), fit, fit * MAX_ZOOM_X)
+    if (mobile.matches) scale = clamp(viewH / layoutH, fit, fit * MAX_ZOOM_X)
     let focus = { x: (rotated ? layoutH : layoutW) / 2, y: (rotated ? layoutW : layoutH) / 2 }
     if (scale > fit * 1.02) {
       const winW = viewW / scale
@@ -342,6 +335,8 @@ async function boot(app: HTMLElement) {
         }
       }
     }
+    // When the map already fills the canvas height, only slide sideways: never reveal empty space above or below.
+    if (scale * layoutH <= viewH * 1.02) focus = { x: focus.x, y: layoutH / 2 }
     goTo(viewW / 2 - focus.x * scale, viewH / 2 - focus.y * scale, scale)
   }
 
