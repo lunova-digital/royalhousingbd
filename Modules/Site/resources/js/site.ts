@@ -787,7 +787,10 @@ for (const form of document.querySelectorAll<HTMLFormElement>('[data-finder]')) 
       shut(open ? pick : undefined)
       menu.hidden = !open
       trigger.setAttribute('aria-expanded', String(open))
-      if (open) (menu.querySelector<HTMLInputElement>('input:checked') ?? menu.querySelector('input'))?.focus()
+      if (open) {
+        ;(menu.querySelector<HTMLInputElement>('input:checked') ?? menu.querySelector('input'))?.focus({ preventScroll: true })
+        menu.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+      }
     })
     menu.addEventListener('change', (e) => {
       const input = e.target as HTMLInputElement

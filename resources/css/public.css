@@ -713,3 +713,4 @@ a.notif-item:hover .notif-go { transform: translateX(3px); color: var(--color-fg
 .cine-scrim { background: radial-gradient(70% 75% at 22% 62%, rgb(var(--primary-rgb) / 0.55), transparent 70%); }
 .cine-hero h1, .cine-hero p:not(.eyebrow) { text-shadow: 0 2px 22px rgb(0 0 0 / 0.4); }
 .cine-hero .eyebrow { color: color-mix(in srgb, var(--accent) 62%, white) !important; font-weight: 700; text-shadow: 0 1px 14px rgb(0 0 0 / 0.55); }
+.finder-menu { scroll-margin-bottom: 6.5rem; }
