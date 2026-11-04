@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'main_project' => 'আমাদের প্রধান প্রকল্প',
+    'slides' => 'স্লাইড',
     'open' => 'খালি',
     'browse_all_maps' => 'সব ম্যাপ দেখুন',
     'available_of_total' => ':total টির মধ্যে :available টি খালি',

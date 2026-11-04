@@ -63,10 +63,47 @@ for (const el of document.querySelectorAll<HTMLElement>('[data-count-up]')) {
   })
 }
 
-// 4. Hero: the background drifts slower than the page.
-const hero = document.querySelector<HTMLElement>('[data-hero]')
-const par = hero?.querySelector<HTMLElement>('.hero-par')
-if (hero && par) scroll(animate(par, { transform: ['translateY(0px)', 'translateY(70px)'] }, { ease: 'linear' }), { target: hero, offset: ['start start', 'end start'] })
+// 4. Hero slideshow: crossfades every 6s (the active bar fills as a timer); the bars jump to a slide. Off for reduced motion.
+for (const root of document.querySelectorAll<HTMLElement>('[data-hero]')) {
+  const slides = [...root.querySelectorAll<HTMLElement>('[data-slide]')]
+  const bars = [...root.querySelectorAll<HTMLButtonElement>('[data-slide-to]')]
+  if (slides.length < 2) continue
+  let current = 0
+  let timer = 0
+  const show = (i: number) => {
+    current = (i + slides.length) % slides.length
+    slides.forEach((s, n) => s.classList.toggle('on', n === current))
+    bars.forEach((b, n) => b.setAttribute('aria-pressed', String(n === current)))
+  }
+  const start = () => {
+    window.clearInterval(timer)
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) timer = window.setInterval(() => show(current + 1), 6000)
+  }
+  bars.forEach((b, n) =>
+    b.addEventListener('click', () => {
+      show(n)
+      start()
+    }),
+  )
+  // The hero fills what is left of the first screen below the offers bar and header (the bar can be closed).
+  const fit = () => root.style.setProperty('--hero-top', `${Math.round(root.getBoundingClientRect().top + scrollY)}px`)
+  fit()
+  addEventListener('resize', fit)
+  addEventListener('load', fit)
+  document.addEventListener('click', () => setTimeout(fit, 400))
+  document.addEventListener('visibilitychange', () => (document.hidden ? window.clearInterval(timer) : start()))
+  start()
+}
+
+// Parallax: a photograph inside a band drifts slower than the page.
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  for (const img of document.querySelectorAll<HTMLElement>('[data-parallax], [data-parallax-soft]')) {
+    const band = img.closest<HTMLElement>('section, .tile') ?? img.parentElement
+    if (!band) continue
+    const range = img.hasAttribute('data-parallax') ? 5 : 4
+    scroll(animate(img, { transform: [`translateY(-${range}%)`, `translateY(${range}%)`] }, { ease: 'linear' }), { target: band, offset: ['start end', 'end start'] })
+  }
+}
 
 // 5. Sheets, modals and dropdowns spring in (stiffness 300, damping 30). Their own CSS entrance is switched off first.
 const spring = { type: 'spring', stiffness: 300, damping: 30 } as const

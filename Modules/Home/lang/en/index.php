@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'main_project' => 'Our main project',
+    'slides' => 'Slides',
     'open' => 'Open',
     'browse_all_maps' => 'Browse all maps',
     'available_of_total' => ':available of :total available',
