@@ -81,16 +81,18 @@
 
         <div class="ml-auto flex items-center gap-0.5 min-[400px]:gap-2 sm:gap-3">
           @include('site::partials.notif-bell')
-          @include('site::partials.mode-toggle')
+          <span class="hidden lg:inline-flex">@include('site::partials.mode-toggle')</span>
           {{-- Account, on every screen: a guest opens the login sheet; a member gets their menu on desktop and a link to their profile on phones --}}
           @if ($acct)
             @include('account::partials.user-menu')
             <a href="/account/profile" aria-label="{{ __('account::auth.menu_profile') }}" class="inline-flex size-9 items-center justify-center rounded-full ring-1 ring-line transition-shadow hover:ring-action min-[400px]:size-10 lg:hidden">@include('account::partials.avatar', ['member' => $acct, 'size' => 30])</a>
           @else
-            <button type="button" data-auth-open="login" aria-label="{{ __('account::auth.header_login') }}" class="inline-flex size-9 items-center justify-center rounded-full text-fg transition-colors hover:bg-fill min-[400px]:size-10 lg:size-10">@include('site::partials.icon', ['name' => 'user-circle', 'class' => 'size-[22px]'])</button>
+            <button type="button" data-auth-open="login" aria-label="{{ __('account::auth.header_login') }}" class="inline-flex size-9 items-center justify-center rounded-full text-fg transition-colors hover:bg-fill min-[400px]:size-10 lg:size-10">@include('site::partials.icon', ['name' => 'user', 'class' => 'size-[22px]'])</button>
           @endif
           {{-- Language toggle: `?lang=` is remembered by the SetLocale middleware --}}
-          <span class="flex items-center overflow-hidden rounded-full border border-line text-xs font-semibold leading-none" role="group" aria-label="{{ __('site::layout.language') }}">
+          @php($otherLocale = $locale === 'bn' ? 'en' : 'bn')
+          <a href="{{ \Modules\Site\Site::localeUrl($otherLocale) }}" hreflang="{{ $otherLocale }}" lang="{{ $otherLocale }}" rel="nofollow" aria-label="{{ __('site::layout.language') }}: {{ \Modules\Site\Site::LOCALES[$otherLocale] }}" class="inline-flex h-9 min-w-11 items-center justify-center rounded-full border border-line bg-fill px-3 text-sm font-semibold text-fg transition-colors hover:border-action lg:hidden">{{ \Modules\Site\Site::LOCALES[$otherLocale] }}</a>
+          <span class="hidden items-center overflow-hidden rounded-full border border-line text-xs font-semibold leading-none lg:flex" role="group" aria-label="{{ __('site::layout.language') }}">
             @foreach (\Modules\Site\Site::LOCALES as $code => $label)
               <a href="{{ \Modules\Site\Site::localeUrl($code) }}" hreflang="{{ $code }}" lang="{{ $code }}" rel="nofollow" class="px-2.5 py-2 transition-colors min-[400px]:px-3 {{ $code === $locale ? 'bg-action text-action-fg' : 'text-muted-fg hover:text-fg' }}" @if ($code === $locale) aria-current="true" @endif>{{ $label }}</a>
             @endforeach
@@ -186,7 +188,7 @@
     </footer>
 
     {{-- Mobile: bottom tab bar with the raised Consult button in the middle --}}
-    <nav class="fixed inset-x-0 bottom-0 z-40 rounded-t-3xl border-t border-line bg-surface lg:hidden {{ $nav_active === 'home' ? 'tab-dark' : '' }}" aria-label="{{ __('site::layout.quick_navigation') }}" style="padding-bottom: env(safe-area-inset-bottom, 0px)">
+    <nav class="fixed inset-x-0 bottom-0 z-40 rounded-t-3xl border-t border-line bg-surface lg:hidden" aria-label="{{ __('site::layout.quick_navigation') }}" style="padding-bottom: env(safe-area-inset-bottom, 0px)">
       <div class="grid h-16 grid-cols-5 items-end px-2">
         @php($tab = fn ($href, $icon, $label, $active) => compact('href', 'icon', 'label', 'active'))
         @foreach ([$tab('/', 'home', __('site::layout.nav_home'), $nav_active === 'home'), $tab('/projects', 'building', __('site::layout.nav_listings'), $nav_active === 'projects' || $onType)] as $t)

@@ -721,12 +721,15 @@ a.notif-item:hover .notif-go { transform: translateX(3px); color: var(--color-fg
 @media (min-width: 640px) { .finder-field[data-pick]:nth-of-type(2) .finder-menu { left: 0; right: auto; } }
 .finder-bar { box-shadow: 0 30px 70px -30px rgb(0 0 0 / 0.6); }
 
-/* The home header floats over the hero (dark glass once scrolled); the tab bar is dark to match */
+/* The home header floats over the hero: transparent at the top; once scrolled, dark glass on desktop and white on phones */
 .hdr-over { --color-fg: #fff; --color-text: #fff; --color-muted-fg: rgb(255 255 255 / 0.78); --color-line: rgb(255 255 255 / 0.24); --color-fill: rgb(255 255 255 / 0.14); --color-surface: #0b1411; --color-action: var(--accent); --color-action-fg: #14110a; --color-action-hover: color-mix(in srgb, var(--accent) 86%, white); color: #fff; background: linear-gradient(180deg, rgb(11 20 17 / 0.55), rgb(11 20 17 / 0)); transition: background-color 0.5s, backdrop-filter 0.5s; }
 .hdr-over[data-scrolled] { background: rgb(11 20 17 / 0.94); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
 .hdr-over .logo-light { display: none; } .hdr-over .logo-dark { display: contents; }
-.tab-dark { --color-surface: #0c1411; --color-fg: #f3ede2; --color-text: #f3ede2; --color-muted-fg: #c2bbae; --color-line: rgb(255 255 255 / 0.14); }
-.tab-dark .fab { --tw-ring-color: #0c1411; }
+@media (max-width: 1023px) {
+  .hdr-over[data-scrolled] { --color-fg: var(--text); --color-text: var(--text); --color-muted-fg: var(--muted); --color-line: var(--line); --color-fill: var(--fill); --color-surface: var(--surface); --color-action: var(--action); --color-action-fg: var(--action-fg); --color-action-hover: var(--action-hover); color: var(--text); background: var(--surface); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 1px 0 var(--line); }
+  .hdr-over[data-scrolled] .logo-light { display: contents; } .hdr-over[data-scrolled] .logo-dark { display: none; }
+  :root[data-mode='dark'] .hdr-over[data-scrolled] .logo-light { display: none; } :root[data-mode='dark'] .hdr-over[data-scrolled] .logo-dark { display: contents; }
+}
 .cine-rule { display: inline-flex; align-items: center; gap: 0.9rem; letter-spacing: 0.14em; }
 .cine-rule::before { content: ''; width: 2.5rem; height: 1px; flex: none; background: currentColor; }
 .cine-hero h1 em { color: color-mix(in srgb, var(--accent) 55%, white); font-style: italic; }
@@ -734,4 +737,3 @@ a.notif-item:hover .notif-go { transform: translateX(3px); color: var(--color-fg
 .cine-shade-b { background: linear-gradient(180deg, rgb(11 20 17 / 0.5), rgb(11 20 17 / 0.05) 35%, rgb(11 20 17 / 0.9)); }
 .finder-menu[data-up] { top: auto; bottom: calc(100% + 0.5rem); transform-origin: bottom left; animation-name: finder-pop-up; }
 @keyframes finder-pop-up { from { opacity: 0; transform: translateY(6px) scale(0.98); } to { opacity: 1; transform: none; } }
-@media (max-width: 639px) { section > .finder .finder-bar { border: 1px solid var(--color-line); box-shadow: 0 18px 40px -22px rgb(11 20 17 / 0.35); } .finder-hint { color: var(--color-muted-fg); } }
