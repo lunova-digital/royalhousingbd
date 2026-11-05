@@ -1,11 +1,11 @@
-{{-- The homepage finder: one slim bar. Pick a type and a budget from the two pickers, add an area if you like, and the button says how many properties match. --}}
+{{-- The homepage finder (@include with ['round' => true] for the rounded phone card): one slim bar. Pick a type and a budget from the two pickers, add an area if you like, and the button says how many properties match. --}}
 @php($suggestLabels = ['listings' => __('site::layout.suggest_listings'), 'areas' => __('site::layout.suggest_areas'), 'all' => __('site::layout.suggest_all', ['q' => ':q']), 'none' => __('site::layout.suggest_none')])
 @php($finderLabels = ['show' => trans_choice('site::layout.finder_show', 2, ['count' => ':count']), 'single' => trans_choice('site::layout.finder_show', 1, ['count' => ':count']), 'all' => __('site::layout.finder_show_all'), 'none' => __('site::layout.finder_none'), 'hint' => __('site::layout.finder_none_hint')])
 @php($pickers = [
   ['name' => 'type', 'caption' => __('site::layout.finder_type'), 'icon' => 'home', 'all' => __('site::common.all'), 'options' => collect($types)->map(fn ($t) => [$t['key'], $t['label']])->all()],
   ['name' => 'budget', 'caption' => __('site::layout.finder_budget'), 'icon' => 'tag', 'all' => __('site::layout.search_any_budget'), 'options' => collect(\Modules\Listing\Support\Price::RANGES)->map(fn ($r) => [$r[0].'-'.$r[1], \Modules\Listing\Support\Price::rangeLabel($r[0], $r[1])])->all()],
 ])
-<form action="/projects" method="get" role="search" data-finder data-search-suggest data-suggest-labels="{{ json_encode($suggestLabels, JSON_UNESCAPED_UNICODE) }}" data-finder-labels="{{ json_encode($finderLabels, JSON_UNESCAPED_UNICODE) }}" class="finder relative text-fg">
+<form action="/projects" method="get" role="search" data-finder data-search-suggest data-suggest-labels="{{ json_encode($suggestLabels, JSON_UNESCAPED_UNICODE) }}" data-finder-labels="{{ json_encode($finderLabels, JSON_UNESCAPED_UNICODE) }}" class="finder {{ ($round ?? false) ? 'finder-round' : '' }} relative text-fg">
   <div class="finder-bar">
     @foreach ($pickers as $p)
       <div class="finder-field" data-pick>

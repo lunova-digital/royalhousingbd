@@ -109,63 +109,67 @@
     @include('site::partials.app-promo', ['gap' => trim($__env->yieldContent('app_gap', 'mt-6 lg:mt-8'))])
 
     {{-- Footer --}}
-    <footer class="mt-6 lg:mt-12">
-      <div class="container-x">
-        <div class="on-dark rounded-[28px] bg-ink-950 p-6 text-white sm:p-10 lg:flex lg:items-center lg:justify-between lg:gap-10">
-          <div class="max-w-xl">
+    <footer class="mt-10 lg:mt-14">
+      {{-- Full-width photograph with one white card: who we are and the two ways to reach us --}}
+      <section class="relative isolate overflow-hidden">
+        <img src="/images/premium/l-pool.webp" alt="" width="2000" height="1333" loading="lazy" class="absolute inset-0 -z-10 size-full object-cover" />
+        <div class="container-x py-12 lg:py-20">
+          <div class="hero-card">
             <a href="/" class="inline-flex items-center">
               @if ($settings['logo'] ?? '')
                 <img src="{{ \Modules\Site\Site::asset($settings['logo']) }}" alt="" class="size-10 rounded-xl bg-surface object-contain p-1" width="40" height="40" loading="lazy" /><span class="ml-2.5 text-lg font-semibold">{{ $site_name }}</span>
               @else
-                {!! \Modules\Site\Site::logo('logo-full-on-dark', 'h-10 w-auto') !!}
+                <span class="logo-light">{!! \Modules\Site\Site::logo('logo-full', 'h-10 w-auto') !!}</span><span class="logo-dark">{!! \Modules\Site\Site::logo('logo-full-on-dark', 'h-10 w-auto') !!}</span>
               @endif
             </a>
-            <p class="mt-4 text-[15px] leading-relaxed text-white/70">{{ $settings['about_text'] ? \Illuminate\Support\Str::words($settings['about_text'], 18) : __('site::layout.footer_blurb_short') }}</p>
-          </div>
-          <div class="mt-6 flex flex-col gap-3 sm:flex-row lg:mt-0 lg:shrink-0">
-            @include('site::partials.cta', ['kind' => 'wa'])
-            @include('site::partials.cta', ['kind' => 'consult', 'dark' => true])
+            <p class="mt-4 text-base leading-relaxed text-text">{{ $settings['about_text'] ? \Illuminate\Support\Str::words($settings['about_text'], 18) : __('site::layout.footer_blurb_short') }}</p>
+            <div class="mt-6 flex flex-col gap-3 sm:flex-row">
+              @include('site::partials.cta', ['kind' => 'wa'])
+              @include('site::partials.cta', ['kind' => 'consult'])
+            </div>
           </div>
         </div>
+      </section>
 
+      <div class="bg-surface"><div class="container-x">
         <div class="grid gap-10 py-12 sm:grid-cols-2 {{ $services->count() ? 'lg:grid-cols-5' : 'lg:grid-cols-4' }}">
           <div>
-            <h2 class="text-xs font-semibold uppercase tracking-[0.12em] text-fg">{{ __('site::layout.footer_listings') }}</h2>
-            <ul class="mt-4 space-y-2.5 text-sm">
-              <li><a href="/projects" class="text-muted-fg hover:text-fg">{{ __('site::common.all_projects') }}</a></li>
-              @foreach ($types as $t)<li><a href="{{ $t['href'] }}" class="text-muted-fg hover:text-fg">{{ $t['label'] }}</a></li>@endforeach
-              <li><a href="/map" class="text-muted-fg hover:text-fg">{{ __('site::layout.interactive_project_map') }}</a></li>
+            <h2 class="text-sm font-bold uppercase tracking-[0.1em] text-fg">{{ __('site::layout.footer_listings') }}</h2>
+            <ul class="mt-4 space-y-3 text-[15px]">
+              <li><a href="/projects" class="text-text hover:text-fg hover:underline">{{ __('site::common.all_projects') }}</a></li>
+              @foreach ($types as $t)<li><a href="{{ $t['href'] }}" class="text-text hover:text-fg hover:underline">{{ $t['label'] }}</a></li>@endforeach
+              <li><a href="/map" class="text-text hover:text-fg hover:underline">{{ __('site::layout.interactive_project_map') }}</a></li>
             </ul>
           </div>
           <div>
-            <h2 class="text-xs font-semibold uppercase tracking-[0.12em] text-fg">{{ __('site::layout.company') }}</h2>
-            <ul class="mt-4 space-y-2.5 text-sm">
-              <li><a href="/about" class="text-muted-fg hover:text-fg">{{ __('site::layout.about_us') }}</a></li>
-              @if (\Modules\Site\Site::showTeam())<li><a href="/about#team" class="text-muted-fg hover:text-fg">{{ __('site::common.our_team') }}</a></li>@endif
-              <li><a href="/gallery" class="text-muted-fg hover:text-fg">{{ __('site::common.gallery') }}</a></li>
-              @if (\Modules\Site\Site::app())<li><a href="/app" class="text-muted-fg hover:text-fg">{{ __('site::layout.app_footer') }}</a></li>@endif
-              <li><a href="/contact" class="text-muted-fg hover:text-fg">{{ __('site::common.contact_us') }}</a></li>
+            <h2 class="text-sm font-bold uppercase tracking-[0.1em] text-fg">{{ __('site::layout.company') }}</h2>
+            <ul class="mt-4 space-y-3 text-[15px]">
+              <li><a href="/about" class="text-text hover:text-fg hover:underline">{{ __('site::layout.about_us') }}</a></li>
+              @if (\Modules\Site\Site::showTeam())<li><a href="/about#team" class="text-text hover:text-fg hover:underline">{{ __('site::common.our_team') }}</a></li>@endif
+              <li><a href="/gallery" class="text-text hover:text-fg hover:underline">{{ __('site::common.gallery') }}</a></li>
+              @if (\Modules\Site\Site::app())<li><a href="/app" class="text-text hover:text-fg hover:underline">{{ __('site::layout.app_footer') }}</a></li>@endif
+              <li><a href="/contact" class="text-text hover:text-fg hover:underline">{{ __('site::common.contact_us') }}</a></li>
             </ul>
           </div>
           <div>
-            <h2 class="text-xs font-semibold uppercase tracking-[0.12em] text-fg">{{ __('site::layout.support') }}</h2>
-            <ul class="mt-4 space-y-2.5 text-sm">
-              <li><a href="/consultation" class="text-muted-fg hover:text-fg">{{ __('site::layout.free_consultation') }}</a></li>
-              <li><a href="/contact" class="text-muted-fg hover:text-fg">{{ __('site::layout.book_site_visit') }}</a></li>
-              <li><a href="/#faq" class="text-muted-fg hover:text-fg">{{ __('home::index.faq') }}</a></li>
+            <h2 class="text-sm font-bold uppercase tracking-[0.1em] text-fg">{{ __('site::layout.support') }}</h2>
+            <ul class="mt-4 space-y-3 text-[15px]">
+              <li><a href="/consultation" class="text-text hover:text-fg hover:underline">{{ __('site::layout.free_consultation') }}</a></li>
+              <li><a href="/contact" class="text-text hover:text-fg hover:underline">{{ __('site::layout.book_site_visit') }}</a></li>
+              <li><a href="/#faq" class="text-text hover:text-fg hover:underline">{{ __('home::index.faq') }}</a></li>
             </ul>
           </div>
           @if ($services->count())
           <div>
-            <h2 class="text-xs font-semibold uppercase tracking-[0.12em] text-fg">{{ __('service::service.other_services') }}</h2>
-            <ul class="mt-4 space-y-2.5 text-sm">
-              @foreach ($services as $service)<li><a href="{{ $service->url() }}" class="text-muted-fg hover:text-fg">{{ $service->text('title') }}</a></li>@endforeach
+            <h2 class="text-sm font-bold uppercase tracking-[0.1em] text-fg">{{ __('service::service.other_services') }}</h2>
+            <ul class="mt-4 space-y-3 text-[15px]">
+              @foreach ($services as $service)<li><a href="{{ $service->url() }}" class="text-text hover:text-fg hover:underline">{{ $service->text('title') }}</a></li>@endforeach
             </ul>
           </div>
           @endif
           <div>
-            <h2 class="text-xs font-semibold uppercase tracking-[0.12em] text-fg">{{ __('site::layout.footer_contact') }}</h2>
-            <ul class="mt-4 space-y-2.5 text-sm text-muted-fg">
+            <h2 class="text-sm font-bold uppercase tracking-[0.1em] text-fg">{{ __('site::layout.footer_contact') }}</h2>
+            <ul class="mt-4 space-y-3 text-[15px] text-text">
               @if ($phone)<li>{{ __('site::layout.hotline') }}: <a href="tel:{{ $phone }}" class="font-medium text-fg hover:underline">{{ $phone }}</a></li>@endif
               @if ($settings['email'] ?? '')<li><a href="mailto:{{ $settings['email'] }}" class="hover:text-fg">{{ $settings['email'] }}</a></li>@endif
               @if ($settings['address'] ?? '')<li>{{ $settings['address'] }}</li>@endif
@@ -180,7 +184,8 @@
           </div>
         </div>
 
-        <div class="flex flex-col gap-3 border-t border-line py-6 pb-24 text-sm text-muted-fg md:flex-row md:items-center md:justify-between lg:pb-28">
+      </div></div>
+      <div class="bg-fill"><div class="container-x flex flex-col gap-3 py-6 pb-24 text-sm text-text md:flex-row md:items-center md:justify-between lg:pb-28">
           <p>© {{ date('Y') }} {{ $site_name }}. {{ __('site::layout.all_rights_reserved') }}</p>
           <p class="flex gap-5"><a href="/privacy" class="hover:text-fg">{{ __('site::layout.privacy_policy') }}</a><a href="/terms" class="hover:text-fg">{{ __('site::layout.terms_of_service') }}</a></p>
         </div>

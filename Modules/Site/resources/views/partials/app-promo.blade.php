@@ -9,7 +9,7 @@
         <span class="flex flex-col leading-tight"><span class="text-[17px] font-semibold text-fg">{{ __('site::layout.app_badge_name') }}</span><span class="text-[13px] text-muted-fg">{{ __('site::layout.app_free') }}</span></span>
       </div>
       <h2 id="app-promo-title" class="mt-5 font-display text-[30px] leading-[1.1] text-fg sm:text-[40px]">{{ __('site::layout.app_title') }}</h2>
-      <p class="mt-3 max-w-xl text-base text-muted-fg">{{ __('site::layout.app_text') }}</p>
+      <p class="mt-3 max-w-xl text-base text-text">{{ __('site::layout.app_text') }}</p>
       <ul class="app-points">
         @foreach (['app_pt1', 'app_pt2', 'app_pt3'] as $k)
           <li><span class="app-tick" aria-hidden="true">@include('site::partials.icon', ['name' => 'check', 'class' => 'size-3.5'])</span>{{ __('site::layout.'.$k) }}</li>
@@ -23,7 +23,7 @@
         </a>
         <a href="/app" class="link-arrow">{{ __('site::layout.app_how') }} @include('site::partials.icon', ['name' => 'arrow', 'class' => 'size-4'])</a>
       </div>
-      <p class="mt-4 text-[13px] text-muted-fg">{{ __('site::layout.app_meta', ['v' => $app['version'], 'size' => $app['size'], 'a' => $app['android']]) }}</p>
+      <p class="mt-4 text-sm text-text">{{ __('site::layout.app_meta', ['v' => $app['version'], 'size' => $app['size'], 'a' => $app['android']]) }}</p>
     </div>
     <div class="app-visual" aria-hidden="true">
       <div class="app-stage">
