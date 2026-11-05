@@ -1,7 +1,7 @@
 @extends('site::layouts.app')
 
 {{-- The home page's sections carry their own bottom padding, so the app band needs no extra top margin here --}}
-@section('app_gap', 'mt-0')
+@section('app_gap', 'mt-10 lg:mt-14')
 
 @section('content')
 @php($brochures = \Modules\Site\Site::brochures())
@@ -18,44 +18,46 @@
 @php($counts = \Modules\Site\Site::typeCounts())
 @php($cta = [($settings['hero_cta_text'] ?? '') ?: __('site::common.view_all'), ($settings['hero_cta_link'] ?? '') ?: '/projects'])
 
-{{-- 2. Hero: edge to edge, a slow crossfading slideshow, one finder bar --}}
-@php($slides = collect([$heroUpload ? $heroImg : null, '/images/premium/hero-1.webp', '/images/premium/hero-2.webp', '/images/premium/hero-3.webp', '/images/premium/hero-4.webp'])->filter()->take(4)->values())
-<section data-hero class="cine-hero on-dark relative isolate -mt-16 flex flex-col lg:-mt-[72px] justify-end bg-ink-950 text-white">
+{{-- 2. Hero: a vivid, un-veiled photograph; the words and the finder sit on one white card so they are always easy to read --}}
+@php($slides = collect([$heroUpload ? $heroImg : null, '/images/premium/l-hero-1.webp', '/images/premium/l-hero-2.webp', '/images/premium/l-hero-3.webp', '/images/premium/hero-2.webp'])->filter()->take(4)->values())
+<section data-hero class="cine-hero relative isolate -mt-16 flex flex-col justify-end bg-page text-fg lg:-mt-[72px]">
   <div class="cine-slides absolute inset-0 -z-10 overflow-hidden" data-slides>
     @foreach ($slides as $i => $src)
-      <div class="cine-slide {{ $i === 0 ? 'on' : '' }}" data-slide><img src="{{ $src }}" alt="" width="2400" height="1600" @if ($i === 0) fetchpriority="high" @else loading="lazy" @endif /></div>
+      <div class="cine-slide {{ $i === 0 ? 'on' : '' }}" data-slide><img src="{{ $src }}" alt="" width="2000" height="1335" @if ($i === 0) fetchpriority="high" @else loading="lazy" @endif /></div>
     @endforeach
-    <div class="cine-shade absolute inset-0"></div>
+    <div class="cine-top absolute inset-x-0 top-0 h-36"></div>
   </div>
-  <div class="container-x pt-24 pb-10 sm:pb-14 lg:pb-16">
-    @if ($settings['hero_badge'] ?? '')<p class="eyebrow cine-rise cine-rule !text-accent">{{ $site_name }} · {{ $settings['hero_badge'] }}</p>@endif
-    <h1 class="cine-rise cine-d1 mt-4 max-w-3xl font-display text-[44px] leading-[1.02] text-balance sm:text-[64px] lg:text-[84px]">{!! \Modules\Site\Site::emphasis($settings['hero_title']) !!}</h1>
-    @if ($settings['hero_subtitle'] ?? '')<p class="cine-rise cine-d2 mt-5 max-w-xl text-base text-white/85 sm:text-lg">{{ $settings['hero_subtitle'] }}</p>@endif
-    <div class="cine-rise cine-d3 relative z-20 mt-9 max-w-4xl" aria-label="{{ __('home::index.hero_search_label') }}">
-      @include('site::partials.hero-finder')
-    </div>
-    <div class="cine-rise cine-d3 mt-7 flex flex-wrap items-center justify-between gap-x-8 gap-y-5">
-      <div class="hidden flex-col gap-3 sm:flex sm:flex-row">
-        @include('site::partials.cta', ['kind' => 'wa'])
-        @include('site::partials.cta', ['kind' => 'consult', 'dark' => true])
+  <div class="container-x pb-24 sm:pb-8 lg:pb-12">
+    @if ($slides->count() > 1)
+      <div class="cine-bars mb-3 justify-end" role="group" aria-label="{{ __('home::index.slides') }}">
+        @foreach ($slides as $i => $src)<button type="button" data-slide-to="{{ $i }}" aria-label="{{ $i + 1 }}" aria-pressed="{{ $i === 0 ? 'true' : 'false' }}"></button>@endforeach
       </div>
-      <div class="flex items-center gap-6">
-        @if ($stats)
-          <dl class="hidden divide-x divide-white/25 md:flex">
-            @foreach (collect($stats)->take(3) as $stat)
-              <div class="px-5 first:pl-0"><dt data-count-up class="num text-2xl leading-none">{{ $stat['value'] ?? '' }}</dt><dd class="mt-1 text-xs text-white/70">{{ \Modules\Site\Site::tr($stat['label'] ?? '') }}</dd></div>
-            @endforeach
-          </dl>
-        @endif
-        @if ($slides->count() > 1)
-          <div class="cine-bars" role="group" aria-label="{{ __('home::index.slides') }}">
-            @foreach ($slides as $i => $src)<button type="button" data-slide-to="{{ $i }}" aria-label="{{ $i + 1 }}" aria-pressed="{{ $i === 0 ? 'true' : 'false' }}"></button>@endforeach
-          </div>
-        @endif
+    @endif
+    <div class="hero-card cine-rise">
+      @if ($settings['hero_badge'] ?? '')<p class="eyebrow">{{ $site_name }} · {{ $settings['hero_badge'] }}</p>@endif
+      <h1 class="mt-2 font-display text-[34px] leading-[1.06] text-balance text-fg sm:text-[46px] lg:text-[52px]">{!! \Modules\Site\Site::emphasis($settings['hero_title']) !!}</h1>
+      @if ($settings['hero_subtitle'] ?? '')<p class="mt-3 hidden max-w-xl text-base text-text sm:block">{{ $settings['hero_subtitle'] }}</p>@endif
+      <div class="mt-5" aria-label="{{ __('home::index.hero_search_label') }}">
+        @include('site::partials.hero-finder', ['round' => true])
+      </div>
+      <div class="mt-5 hidden flex-wrap items-center gap-3 sm:flex">
+        @include('site::partials.cta', ['kind' => 'wa'])
+        @include('site::partials.cta', ['kind' => 'consult'])
       </div>
     </div>
   </div>
 </section>
+
+{{-- The admin's headline numbers (Settings → hero stats), as three coloured cards under the hero --}}
+@if ($stats)
+<section class="container-x pt-8 reveal" aria-label="{{ $site_name }}">
+  <dl data-stagger class="grid grid-cols-3 gap-2.5 sm:gap-4">
+    @foreach (collect($stats)->take(3)->values() as $n => $stat)
+      <div class="pastel-{{ $n + 1 }} rounded-2xl p-3.5 text-center sm:rounded-3xl sm:p-6"><dt data-count-up class="num text-[26px] leading-none text-fg sm:text-[40px]">{{ $stat['value'] ?? '' }}</dt><dd class="mt-2 text-[13px] font-medium text-text sm:text-base">{{ \Modules\Site\Site::tr($stat['label'] ?? '') }}</dd></div>
+    @endforeach
+  </dl>
+</section>
+@endif
 
 {{-- 3. Type panels: big photographs, a name and a count --}}
 <section class="container-x section reveal">
@@ -81,26 +83,25 @@
   </div>
 </section>
 
-{{-- 4. Consultation: a full-bleed photograph, three steps, two actions --}}
-<section class="cine-band on-dark relative isolate overflow-hidden bg-ink-950 py-20 text-white lg:py-28">
-  <img data-parallax src="/images/premium/villa-pool.webp" alt="" width="2000" height="1333" loading="lazy" class="cine-bg -z-10" />
-  <div class="cine-shade-r absolute inset-0 -z-10"></div>
-  <div class="container-x reveal grid gap-10 lg:grid-cols-[1fr_auto] lg:items-center lg:gap-16">
-    <div>
-      <p class="eyebrow !text-accent">{{ __('home::index.band_eyebrow') }}</p>
-      <h2 class="mt-3 max-w-xl font-display text-[36px] leading-[1.08] text-balance sm:text-[52px]">{{ __('home::index.band_title') }}</h2>
-      <ol class="mt-8 grid max-w-2xl gap-3 sm:grid-cols-3">
+{{-- 4. Consultation: a pastel card with a bright photograph beside it --}}
+<section class="container-x reveal">
+  <div class="grid overflow-hidden rounded-[28px] bg-accent-soft lg:grid-cols-2">
+    <div class="p-6 sm:p-10 lg:p-12">
+      <p class="eyebrow">{{ __('home::index.band_eyebrow') }}</p>
+      <h2 class="mt-3 max-w-lg font-display text-[32px] leading-[1.1] text-balance text-fg sm:text-[42px]">{{ __('home::index.band_title') }}</h2>
+      <ol class="mt-7 grid gap-3">
         @foreach (['step_budget', 'step_match', 'step_visit'] as $n => $step)
-          <li class="flex items-start gap-3 border-t border-white/25 pt-4 text-[15px] text-white/90"><span class="font-display text-2xl leading-none text-accent">{{ $n + 1 }}</span><span>{{ __('home::index.'.$step) }}</span></li>
+          <li class="flex items-center gap-4 rounded-2xl bg-surface p-3.5 text-base font-medium text-fg shadow-sm"><span class="grid size-9 shrink-0 place-items-center rounded-full bg-accent font-display text-lg text-white" style="background: var(--color-action); color: var(--color-action-fg)">{{ $n + 1 }}</span>{{ __('home::index.'.$step) }}</li>
         @endforeach
       </ol>
-    </div>
-    <div class="flex flex-col gap-3 lg:w-80">
+      <div class="mt-7 flex flex-col gap-3 sm:flex-row">
+        @include('site::partials.cta', ['kind' => 'consult', 'fx' => 'full'])
+        @include('site::partials.cta', ['kind' => 'wa'])
+      </div>
       @php($online = \Modules\Consultation\Availability::current()->openNow())
-      <p class="flex items-center gap-2 text-sm font-medium text-white/90"><span class="relative flex size-2.5"><span class="{{ $online ? 'animate-ping bg-status-available' : '' }} absolute inline-flex size-full rounded-full opacity-60 motion-reduce:animate-none"></span><span class="relative inline-flex size-2.5 rounded-full {{ $online ? 'bg-status-available' : 'bg-white/40' }}"></span></span>{{ $online ? __('home::index.advisor_online') : __('home::index.advisor_away') }}</p>
-      @include('site::partials.cta', ['kind' => 'consult', 'dark' => true, 'fx' => 'full'])
-      @include('site::partials.cta', ['kind' => 'wa'])
+      <p class="mt-4 flex items-center gap-2 text-sm font-medium text-text"><span class="relative flex size-2.5"><span class="{{ $online ? 'animate-ping bg-status-available' : '' }} absolute inline-flex size-full rounded-full opacity-60 motion-reduce:animate-none"></span><span class="relative inline-flex size-2.5 rounded-full {{ $online ? 'bg-status-available' : 'bg-muted-fg' }}"></span></span>{{ $online ? __('home::index.advisor_online') : __('home::index.advisor_away') }}</p>
     </div>
+    <div class="relative min-h-[260px] lg:min-h-full"><img src="/images/premium/l-house.webp" alt="" width="2000" height="1335" loading="lazy" class="absolute inset-0 size-full object-cover" /></div>
   </div>
 </section>
 
@@ -119,29 +120,28 @@
 </section>
 @endif
 
-{{-- 6. The main project, full bleed: the map's live totals over a photograph --}}
+{{-- 6. The main project: a vivid photograph and one white card with the live numbers --}}
 @if ($maps->count())
 @php($main = $maps->first())
 @php($mc = $main->statusCounts())
 @php($mtotal = max(1, $main->plots->count()))
-<section class="cine-band on-dark relative isolate flex min-h-[640px] items-end overflow-hidden bg-ink-950 text-white lg:min-h-[820px]">
-  <img data-parallax src="/images/premium/plot.webp" alt="" width="1800" height="1013" loading="lazy" class="cine-bg -z-10" />
-  <div class="cine-shade-b absolute inset-0 -z-10"></div>
-  <div class="container-x reveal flex w-full flex-col justify-between gap-10 pt-32 pb-12 lg:flex-row lg:items-end lg:pb-20">
-    <div class="max-w-2xl">
-      <p class="eyebrow !text-accent">{{ __('home::index.main_project') }}</p>
-      <h2 class="mt-3 font-display text-[52px] leading-[0.98] text-balance sm:text-[84px] lg:text-[112px]">{{ $main->name }}</h2>
-      <p class="mt-5 text-lg text-white/85">{{ __('home::index.available_of_total', ['available' => $mc['available'], 'total' => $main->plots->count()]) }}</p>
-    </div>
-    <div class="cine-glass w-full lg:w-[27rem]">
-      <dl class="grid grid-cols-3 divide-x divide-white/20">
-        @foreach ([['available', __('home::index.chip_open'), 'bg-status-available'], ['booked', __('site::common.booked'), 'bg-status-booked'], ['sold', __('site::common.sold'), 'bg-status-sold']] as $n => [$key, $label, $dot])
-          <div class="{{ $n ? 'pl-4' : '' }}"><dd class="num text-4xl leading-none sm:text-[44px]">{{ $mc[$key] }}</dd><dt class="mt-2 flex items-center gap-2 text-[13px] text-white/80"><span class="size-2 rounded-full {{ $dot }}"></span>{{ $label }}</dt></div>
+<section class="relative isolate mt-14 flex min-h-[560px] items-end overflow-hidden bg-page lg:mt-24 lg:min-h-[720px]">
+  <img data-parallax src="/images/premium/l-hero-2.webp" alt="" width="2000" height="1500" loading="lazy" class="cine-bg -z-10" />
+  <div class="container-x reveal w-full pt-40 pb-8 lg:pb-14">
+    <div class="hero-card max-w-xl">
+      <p class="eyebrow">{{ __('home::index.main_project') }}</p>
+      <h2 class="mt-2 font-display text-[40px] leading-[1.02] text-fg sm:text-[56px]">{{ $main->name }}</h2>
+      <p class="mt-2 text-base text-text">{{ __('home::index.available_of_total', ['available' => $mc['available'], 'total' => $main->plots->count()]) }}</p>
+      <dl class="mt-5 grid grid-cols-3 gap-2.5">
+        @foreach ([['available', __('home::index.chip_open'), 'bg-status-available', 'pastel-1'], ['booked', __('site::common.booked'), 'bg-status-booked', 'pastel-2'], ['sold', __('site::common.sold'), 'bg-status-sold', 'pastel-3']] as [$key, $label, $dot, $tint])
+          <div class="{{ $tint }} rounded-2xl p-3.5"><dd class="num text-3xl leading-none text-fg sm:text-4xl">{{ $mc[$key] }}</dd><dt class="mt-2 flex items-center gap-1.5 text-[13px] font-medium text-text"><span class="size-2 rounded-full {{ $dot }}"></span>{{ $label }}</dt></div>
         @endforeach
       </dl>
-      <span class="flex h-1 w-full overflow-hidden rounded-full bg-white/15" aria-hidden="true"><span class="bg-status-available" style="width: {{ $mc['available'] * 100 / $mtotal }}%"></span><span class="bg-status-booked" style="width: {{ $mc['booked'] * 100 / $mtotal }}%"></span><span class="bg-status-sold" style="width: {{ $mc['sold'] * 100 / $mtotal }}%"></span></span>
-      <a href="{{ $main->url() }}" class="btn-consult w-full justify-center">{{ __('home::index.open_map') }} @include('site::partials.icon', ['name' => 'arrow', 'class' => 'size-4'])</a>
-      @if ($b = $brochures['map'][$main->id] ?? null)<a href="{{ $b['url'] }}" download="{{ $b['name'] }}" class="link-arrow !text-white" title="{{ __('home::index.brochure_pdf', ['size' => $b['size']]) }}">{{ __('home::index.brochure_download') }} @include('site::partials.icon', ['name' => 'download', 'class' => 'size-4'])</a>@endif
+      <span class="mt-4 flex h-1.5 w-full overflow-hidden rounded-full bg-fill" aria-hidden="true"><span class="bg-status-available" style="width: {{ $mc['available'] * 100 / $mtotal }}%"></span><span class="bg-status-booked" style="width: {{ $mc['booked'] * 100 / $mtotal }}%"></span><span class="bg-status-sold" style="width: {{ $mc['sold'] * 100 / $mtotal }}%"></span></span>
+      <div class="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <a href="{{ $main->url() }}" class="btn-consult">{{ __('home::index.open_map') }} @include('site::partials.icon', ['name' => 'arrow', 'class' => 'size-4'])</a>
+        @if ($b = $brochures['map'][$main->id] ?? null)<a href="{{ $b['url'] }}" download="{{ $b['name'] }}" class="link-arrow" title="{{ __('home::index.brochure_pdf', ['size' => $b['size']]) }}">{{ __('home::index.brochure_download') }} @include('site::partials.icon', ['name' => 'download', 'class' => 'size-4'])</a>@endif
+      </div>
     </div>
   </div>
 </section>
@@ -165,15 +165,15 @@
 @endif
 @endif
 
-{{-- 7. Why: a photograph beside four short promises --}}
+{{-- 7. Why: a photograph beside four colourful cards --}}
 <section class="container-x section reveal">
-  <div class="grid items-center gap-10 lg:grid-cols-2 lg:gap-20">
-    <div class="tile !aspect-[4/5] !min-h-0 !rounded-[28px]"><img data-parallax-soft src="/images/premium/interior-1.webp" alt="" width="1600" height="1067" loading="lazy" /><span class="tile-shade !opacity-40"></span></div>
+  <div class="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+    <div class="tile !aspect-[4/5] !min-h-0 !rounded-[28px]"><img data-parallax-soft src="/images/premium/l-living.webp" alt="" width="2000" height="1333" loading="lazy" /></div>
     <div>
       @include('site::partials.section-heading', ['title' => __('home::index.why_title', ['site' => $site_name])])
-      <div data-stagger class="mt-8 divide-y divide-line border-y border-line">
-        @foreach ([['file-check', 'value_docs'], ['layers', 'value_infra'], ['clock', 'value_handover'], ['users', 'value_advisors']] as [$icon, $k])
-          <div class="flex items-start gap-5 py-6"><span class="grid size-12 shrink-0 place-items-center rounded-full border border-line text-accent-text">@include('site::partials.icon', ['name' => $icon, 'class' => 'size-6'])</span><div><h3 class="text-xl text-fg font-semibold">{{ __('home::index.'.$k) }}</h3><p class="mt-1 text-[15px] text-muted-fg">{{ __('home::index.'.$k.'_text') }}</p></div></div>
+      <div data-stagger class="mt-8 grid gap-3 sm:grid-cols-2">
+        @foreach ([['file-check', 'value_docs', 'pastel-1'], ['layers', 'value_infra', 'pastel-2'], ['clock', 'value_handover', 'pastel-3'], ['users', 'value_advisors', 'pastel-4']] as [$icon, $k, $tint])
+          <div class="{{ $tint }} rounded-3xl p-5"><span class="grid size-12 place-items-center rounded-2xl bg-surface text-fg shadow-sm">@include('site::partials.icon', ['name' => $icon, 'class' => 'size-6'])</span><h3 class="mt-4 text-lg font-semibold text-fg">{{ __('home::index.'.$k) }}</h3><p class="mt-1.5 text-[15px] leading-relaxed text-text">{{ __('home::index.'.$k.'_text') }}</p></div>
         @endforeach
       </div>
     </div>
@@ -186,13 +186,13 @@
 {{-- 8. Videos (FR-HOME-004): only when the admin has added some; centred --}}
 @php($videoIds = $videos->map(fn ($v) => ['id' => $v->youtubeId(), 'title' => $v->title])->filter(fn ($v) => $v['id'])->values())
 @if ($videoIds->count())
-<section class="container-x pb-14 reveal lg:pb-24">
+<section class="band band-sky py-14 lg:py-20"><div class="container-x reveal">
   @include('site::partials.section-heading', ['center' => true, 'title' => __('home::index.videos_title'), 'text' => __('home::index.videos_text')])
   @php($single = $videoIds->count() === 1)
   <div class="mt-8 {{ $single ? 'mx-auto max-w-[880px]' : 'snap-row sm:!grid sm:!grid-cols-2 lg:!grid-cols-3 lg:mx-auto lg:max-w-[1000px]' }}">
     @foreach ($videoIds as $video)
       <button type="button" data-video="{{ $video['id'] }}" class="group block w-full text-left" aria-label="{{ __('home::index.watch_video') }}: {{ $video['title'] }}">
-        <span class="lift relative block aspect-video overflow-hidden rounded-[20px] border border-line bg-fill"><img src="https://i.ytimg.com/vi/{{ $video['id'] }}/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" class="size-full object-cover transition-transform duration-500 group-hover:scale-[1.05]" /><span class="absolute inset-0 flex items-center justify-center"><span class="inline-flex {{ $single ? 'size-20' : 'size-14' }} items-center justify-center rounded-full bg-surface text-fg shadow-lift"><svg viewBox="0 0 24 24" class="ml-0.5 {{ $single ? 'size-8' : 'size-6' }}" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></span></span>
+        <span class="lift relative block aspect-video overflow-hidden rounded-[28px] border border-line bg-fill shadow-lift"><img src="https://i.ytimg.com/vi/{{ $video['id'] }}/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" class="size-full object-cover transition-transform duration-500 group-hover:scale-[1.05]" /><span class="absolute inset-0 flex items-center justify-center"><span class="inline-flex {{ $single ? 'size-20' : 'size-14' }} items-center justify-center rounded-full bg-surface text-fg shadow-lift"><svg viewBox="0 0 24 24" class="ml-0.5 {{ $single ? 'size-8' : 'size-6' }}" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></span></span>
         @if ($video['title'])<span class="mt-3 block {{ $single ? 'text-center text-base' : 'text-[15px]' }} font-semibold text-fg">{{ $video['title'] }}</span>@endif
       </button>
     @endforeach
@@ -201,24 +201,25 @@
     <button type="button" data-dialog-close aria-label="{{ __('home::index.close_video') }}" class="mb-2 ml-auto flex size-9 items-center justify-center rounded-full text-white/80 hover:bg-surface/10">@include('site::partials.icon', ['name' => 'x', 'class' => 'size-5'])</button>
     <div data-video-slot class="aspect-video w-full overflow-hidden rounded-2xl bg-black"></div>
   </dialog>
-</section>
+</div></section>
 @endif
 
-{{-- 9. FAQ --}}
-<section id="faq" class="container-x pb-14 reveal lg:pb-24">
-  <div class="grid gap-10 border-t border-line pt-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 lg:pt-20">
-    <div>
+{{-- 9. FAQ: question cards with a numbered badge; the help card sits beside them --}}
+<section id="faq" class="container-x section reveal">
+  <div class="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">
+    <div class="lg:sticky lg:top-28 lg:self-start">
       <h2 class="section-title">{{ __('home::index.faq') }}</h2>
-      <p class="mt-2 text-base text-muted-fg">{{ __('home::index.faq_text') }}</p>
-      <div class="mt-8 rounded-[20px] border border-line bg-surface p-5">
-        <p class="text-lg text-fg font-semibold">{{ __('home::index.faq_still') }}</p>
-        <p class="mt-1 text-[15px] text-muted-fg">{{ __('home::index.faq_still_text') }}</p>
-        <div class="mt-4">@include('site::partials.cta', ['kind' => 'wa', 'class' => 'btn-sm'])</div>
+      <p class="mt-3 text-base text-text">{{ __('home::index.faq_text') }}</p>
+      <div class="mt-7 rounded-[28px] bg-accent-soft p-6">
+        <span class="grid size-12 place-items-center rounded-2xl bg-surface text-fg shadow-sm">@include('site::partials.icon', ['name' => 'message-circle', 'class' => 'size-6'])</span>
+        <p class="mt-4 text-xl font-semibold text-fg">{{ __('home::index.faq_still') }}</p>
+        <p class="mt-1.5 text-[15px] text-text">{{ __('home::index.faq_still_text') }}</p>
+        <div class="mt-5">@include('site::partials.cta', ['kind' => 'wa', 'class' => 'btn-sm'])</div>
       </div>
       @php($badges = array_values(array_filter(array_map('trim', explode(',', $settings['trust_badges'] ?? '')))))
-      @if ($badges)<p class="mt-6 text-sm text-muted-fg">{{ __('home::index.trusted_by') }}: <span class="font-medium text-fg">{{ implode(' · ', $badges) }}</span></p>@endif
+      @if ($badges)<p class="mt-6 text-sm text-text">{{ __('home::index.trusted_by') }}: <span class="font-semibold text-fg">{{ implode(' · ', $badges) }}</span></p>@endif
     </div>
-    <div class="divide-y divide-line border-y border-line">
+    <div class="grid gap-3">
       @foreach ([
         [__('home::index.faq_book_q'), __('home::index.faq_book_a')],
         [__('home::index.faq_documents_q'), __('home::index.faq_documents_a')],
@@ -226,29 +227,33 @@
         [__('home::index.faq_instalments_q'), __('home::index.faq_instalments_a')],
         [__('home::index.faq_colours_q'), __('home::index.faq_colours_a')],
         [__('home::index.faq_contact_q'), __('home::index.faq_contact_a')],
-      ] as [$q, $a])
-        <details class="group">
-          <summary class="flex cursor-pointer items-center justify-between gap-6 py-5 text-[17px] font-semibold text-fg">{{ $q }}<span class="shrink-0 text-muted-fg"><span class="faq-plus">@include('site::partials.icon', ['name' => 'plus', 'class' => 'size-5'])</span><span class="faq-minus">@include('site::partials.icon', ['name' => 'minus', 'class' => 'size-5'])</span></span></summary>
-          <p class="pb-5 text-base leading-relaxed text-muted-fg">{{ $a }}</p>
+      ] as $n => [$q, $a])
+        <details class="faq-card group" @if ($n === 0) open @endif>
+          <summary class="flex cursor-pointer items-center gap-4 p-4 text-[17px] font-semibold text-fg sm:p-5 sm:text-lg">
+            <span class="pastel-{{ $n % 4 + 1 }} num grid size-10 shrink-0 place-items-center rounded-full text-base text-fg">{{ $n + 1 }}</span>
+            <span class="flex-1">{{ $q }}</span>
+            <span class="faq-toggle grid size-9 shrink-0 place-items-center rounded-full bg-fill text-fg"><span class="faq-plus">@include('site::partials.icon', ['name' => 'plus', 'class' => 'size-5'])</span><span class="faq-minus">@include('site::partials.icon', ['name' => 'minus', 'class' => 'size-5'])</span></span>
+          </summary>
+          <p class="px-4 pb-5 text-base leading-relaxed text-text sm:pr-6 sm:pl-[4.75rem]">{{ $a }}</p>
         </details>
       @endforeach
     </div>
   </div>
 </section>
 
-{{-- Brochure: a download right before the closing call to action --}}
+{{-- Brochure: a bright download card right before the closing call to action --}}
 @if ($brochure = ($maps->map(fn ($m) => $brochures['map'][$m->id] ?? null)->filter()->first() ?? $brochures['first']))
-<section class="container-x pb-14 reveal lg:pb-24">
-  <div class="flex flex-col items-start gap-5 rounded-[28px] border border-line bg-surface p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
-    <div class="flex items-start gap-4">
-      <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-fill text-accent-text">@include('site::partials.icon', ['name' => 'file-check', 'class' => 'size-6'])</span>
-      <div><h2 class="font-display text-[26px] leading-tight text-fg sm:text-[30px]">{{ __('home::index.brochure_title') }}</h2><p class="mt-1.5 max-w-xl text-[15px] text-muted-fg">{{ __('home::index.brochure_text') }}</p></div>
+<section class="band band-mint py-14 lg:py-20"><div class="container-x reveal">
+  <div class="rounded-[28px] bg-surface shadow-lift ring-1 ring-line flex flex-col items-start gap-6 rounded-[28px] p-6 sm:flex-row sm:items-center sm:justify-between sm:p-10">
+    <div class="flex items-start gap-5">
+      <span class="grid size-14 shrink-0 place-items-center rounded-2xl bg-surface text-fg shadow-sm">@include('site::partials.icon', ['name' => 'file-check', 'class' => 'size-7'])</span>
+      <div><h2 class="font-display text-[28px] leading-tight text-fg sm:text-[36px]">{{ __('home::index.brochure_title') }}</h2><p class="mt-2 max-w-xl text-base text-text">{{ __('home::index.brochure_text') }}</p></div>
     </div>
     <div class="w-full shrink-0 sm:w-auto">
       <a href="{{ $brochure['url'] }}" download="{{ $brochure['name'] }}" class="btn-consult w-full sm:w-auto">@include('site::partials.icon', ['name' => 'download', 'class' => 'size-4']) {{ __('home::index.brochure_download') }}</a>
-      <p class="mt-2 text-center text-xs text-muted-fg">{{ __('home::index.brochure_pdf', ['size' => $brochure['size']]) }}</p>
+      <p class="mt-2 text-center text-sm text-text">{{ __('home::index.brochure_pdf', ['size' => $brochure['size']]) }}</p>
     </div>
   </div>
-</section>
+</div></section>
 @endif
 @endsection
