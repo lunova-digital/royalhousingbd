@@ -31,11 +31,11 @@
     @if ($settings['hero_badge'] ?? '')<p class="eyebrow cine-rise cine-rule !text-accent">{{ $site_name }} · {{ $settings['hero_badge'] }}</p>@endif
     <h1 class="cine-rise cine-d1 mt-4 max-w-3xl font-display text-[44px] leading-[1.02] text-balance sm:text-[64px] lg:text-[84px]">{!! \Modules\Site\Site::emphasis($settings['hero_title']) !!}</h1>
     @if ($settings['hero_subtitle'] ?? '')<p class="cine-rise cine-d2 mt-5 max-w-xl text-base text-white/85 sm:text-lg">{{ $settings['hero_subtitle'] }}</p>@endif
-    <div class="cine-rise cine-d3 relative z-20 mt-9 hidden max-w-4xl sm:block" aria-label="{{ __('home::index.hero_search_label') }}">
+    <div class="cine-rise cine-d3 relative z-20 mt-9 max-w-4xl" aria-label="{{ __('home::index.hero_search_label') }}">
       @include('site::partials.hero-finder')
     </div>
     <div class="cine-rise cine-d3 mt-7 flex flex-wrap items-center justify-between gap-x-8 gap-y-5">
-      <div class="flex flex-col gap-3 sm:flex-row">
+      <div class="hidden flex-col gap-3 sm:flex sm:flex-row">
         @include('site::partials.cta', ['kind' => 'wa'])
         @include('site::partials.cta', ['kind' => 'consult', 'dark' => true])
       </div>
@@ -55,11 +55,6 @@
       </div>
     </div>
   </div>
-</section>
-
-{{-- Phones: the finder gets its own section under the hero instead of crowding it --}}
-<section class="container-x relative z-20 pt-6 sm:hidden" aria-label="{{ __('home::index.hero_search_label') }}">
-  @include('site::partials.hero-finder')
 </section>
 
 {{-- 3. Type panels: big photographs, a name and a count --}}
