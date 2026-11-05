@@ -788,8 +788,11 @@ for (const form of document.querySelectorAll<HTMLFormElement>('[data-finder]')) 
       menu.hidden = !open
       trigger.setAttribute('aria-expanded', String(open))
       if (open) {
+        // Open upward when there is no room below (the finder sits at the foot of the hero; phones have a tab bar). The page never scrolls.
+        const reserve = matchMedia('(max-width: 1023px)').matches ? 96 : 16
+        const below = innerHeight - trigger.getBoundingClientRect().bottom - reserve
+        menu.toggleAttribute('data-up', below < menu.offsetHeight + 8 && trigger.getBoundingClientRect().top > below)
         ;(menu.querySelector<HTMLInputElement>('input:checked') ?? menu.querySelector('input'))?.focus({ preventScroll: true })
-        menu.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
       }
     })
     menu.addEventListener('change', (e) => {

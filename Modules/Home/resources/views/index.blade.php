@@ -20,20 +20,18 @@
 
 {{-- 2. Hero: edge to edge, a slow crossfading slideshow, one finder bar --}}
 @php($slides = collect([$heroUpload ? $heroImg : null, '/images/premium/hero-1.webp', '/images/premium/hero-2.webp', '/images/premium/hero-3.webp', '/images/premium/hero-4.webp'])->filter()->take(4)->values())
-<section data-hero class="cine-hero on-dark relative isolate flex flex-col justify-end overflow-hidden bg-ink-950 text-white">
-  <div class="cine-slides absolute inset-0 -z-10" data-slides>
+<section data-hero class="cine-hero on-dark relative isolate -mt-16 flex flex-col lg:-mt-[72px] justify-end bg-ink-950 text-white">
+  <div class="cine-slides absolute inset-0 -z-10 overflow-hidden" data-slides>
     @foreach ($slides as $i => $src)
       <div class="cine-slide {{ $i === 0 ? 'on' : '' }}" data-slide><img src="{{ $src }}" alt="" width="2400" height="1600" @if ($i === 0) fetchpriority="high" @else loading="lazy" @endif /></div>
     @endforeach
-    <div class="absolute inset-0 bg-gradient-to-b from-ink-950/30 via-transparent to-ink-950/70"></div>
-    <div class="absolute inset-0 bg-gradient-to-r from-ink-950/60 via-ink-950/15 to-transparent"></div>
-    <div class="cine-scrim absolute inset-0"></div>
+    <div class="cine-shade absolute inset-0"></div>
   </div>
   <div class="container-x pt-24 pb-10 sm:pb-14 lg:pb-16">
-    @if ($settings['hero_badge'] ?? '')<p class="eyebrow cine-rise !text-accent">{{ $settings['hero_badge'] }}</p>@endif
+    @if ($settings['hero_badge'] ?? '')<p class="eyebrow cine-rise cine-rule !text-accent">{{ $site_name }} · {{ $settings['hero_badge'] }}</p>@endif
     <h1 class="cine-rise cine-d1 mt-4 max-w-3xl font-display text-[44px] leading-[1.02] text-balance sm:text-[64px] lg:text-[84px]">{!! \Modules\Site\Site::emphasis($settings['hero_title']) !!}</h1>
     @if ($settings['hero_subtitle'] ?? '')<p class="cine-rise cine-d2 mt-5 max-w-xl text-base text-white/85 sm:text-lg">{{ $settings['hero_subtitle'] }}</p>@endif
-    <div class="cine-rise cine-d3 relative z-20 mt-9 max-w-4xl" aria-label="{{ __('home::index.hero_search_label') }}">
+    <div class="cine-rise cine-d3 relative z-20 mt-9 hidden max-w-4xl sm:block" aria-label="{{ __('home::index.hero_search_label') }}">
       @include('site::partials.hero-finder')
     </div>
     <div class="cine-rise cine-d3 mt-7 flex flex-wrap items-center justify-between gap-x-8 gap-y-5">
@@ -57,6 +55,11 @@
       </div>
     </div>
   </div>
+</section>
+
+{{-- Phones: the finder gets its own section under the hero instead of crowding it --}}
+<section class="container-x relative z-20 pt-6 sm:hidden" aria-label="{{ __('home::index.hero_search_label') }}">
+  @include('site::partials.hero-finder')
 </section>
 
 {{-- 3. Type panels: big photographs, a name and a count --}}
@@ -86,7 +89,7 @@
 {{-- 4. Consultation: a full-bleed photograph, three steps, two actions --}}
 <section class="cine-band on-dark relative isolate overflow-hidden bg-ink-950 py-20 text-white lg:py-28">
   <img data-parallax src="/images/premium/villa-pool.webp" alt="" width="2000" height="1333" loading="lazy" class="cine-bg -z-10" />
-  <div class="absolute inset-0 -z-10 bg-gradient-to-r from-ink-950/95 via-ink-950/75 to-ink-950/40"></div>
+  <div class="cine-shade-r absolute inset-0 -z-10"></div>
   <div class="container-x reveal grid gap-10 lg:grid-cols-[1fr_auto] lg:items-center lg:gap-16">
     <div>
       <p class="eyebrow !text-accent">{{ __('home::index.band_eyebrow') }}</p>
@@ -128,7 +131,7 @@
 @php($mtotal = max(1, $main->plots->count()))
 <section class="cine-band on-dark relative isolate flex min-h-[640px] items-end overflow-hidden bg-ink-950 text-white lg:min-h-[820px]">
   <img data-parallax src="/images/premium/plot.webp" alt="" width="1800" height="1013" loading="lazy" class="cine-bg -z-10" />
-  <div class="absolute inset-0 -z-10 bg-gradient-to-b from-ink-950/55 via-ink-950/5 to-ink-950/90"></div>
+  <div class="cine-shade-b absolute inset-0 -z-10"></div>
   <div class="container-x reveal flex w-full flex-col justify-between gap-10 pt-32 pb-12 lg:flex-row lg:items-end lg:pb-20">
     <div class="max-w-2xl">
       <p class="eyebrow !text-accent">{{ __('home::index.main_project') }}</p>
