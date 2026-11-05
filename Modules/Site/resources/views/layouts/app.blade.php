@@ -60,7 +60,7 @@
 
     @include('site::partials.offer')
 
-    <header class="sticky top-0 z-40 border-b border-line bg-surface">
+    <header class="sticky top-0 z-40 {{ $nav_active === 'home' ? 'hdr-over' : 'border-b border-line bg-surface' }}" @if ($nav_active === 'home') data-hdr-over @endif>
       <div class="container-x flex h-16 items-center gap-4 lg:h-[72px] lg:gap-4 xl:gap-8">
         @include('site::partials.brand', ['href' => '/'])
 
@@ -186,7 +186,7 @@
     </footer>
 
     {{-- Mobile: bottom tab bar with the raised Consult button in the middle --}}
-    <nav class="fixed inset-x-0 bottom-0 z-40 rounded-t-3xl border-t border-line bg-surface lg:hidden" aria-label="{{ __('site::layout.quick_navigation') }}" style="padding-bottom: env(safe-area-inset-bottom, 0px)">
+    <nav class="fixed inset-x-0 bottom-0 z-40 rounded-t-3xl border-t border-line bg-surface lg:hidden {{ $nav_active === 'home' ? 'tab-dark' : '' }}" aria-label="{{ __('site::layout.quick_navigation') }}" style="padding-bottom: env(safe-area-inset-bottom, 0px)">
       <div class="grid h-16 grid-cols-5 items-end px-2">
         @php($tab = fn ($href, $icon, $label, $active) => compact('href', 'icon', 'label', 'active'))
         @foreach ([$tab('/', 'home', __('site::layout.nav_home'), $nav_active === 'home'), $tab('/projects', 'building', __('site::layout.nav_listings'), $nav_active === 'projects' || $onType)] as $t)

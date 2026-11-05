@@ -63,6 +63,14 @@ for (const el of document.querySelectorAll<HTMLElement>('[data-count-up]')) {
   })
 }
 
+// The home header floats over the hero and turns into dark glass once the page moves.
+const over = document.querySelector<HTMLElement>('[data-hdr-over]')
+if (over) {
+  const sync = () => over.toggleAttribute('data-scrolled', scrollY > 24)
+  sync()
+  addEventListener('scroll', sync, { passive: true })
+}
+
 // 4. Hero slideshow: crossfades every 6s (the active bar fills as a timer); the bars jump to a slide. Off for reduced motion.
 for (const root of document.querySelectorAll<HTMLElement>('[data-hero]')) {
   const slides = [...root.querySelectorAll<HTMLElement>('[data-slide]')]
@@ -85,12 +93,13 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-hero]')) {
       start()
     }),
   )
-  // The hero fills what is left of the first screen below the offers bar and header (the bar can be closed).
+  // The hero fills what is left of the first screen below the offers bar and header (the bar can close, fonts can reflow).
   const fit = () => root.style.setProperty('--hero-top', `${Math.round(root.getBoundingClientRect().top + scrollY)}px`)
   fit()
   addEventListener('resize', fit)
   addEventListener('load', fit)
-  document.addEventListener('click', () => setTimeout(fit, 400))
+  const watch = new ResizeObserver(fit)
+  for (const el of document.body.children) if (el !== root.closest('main') && !(el instanceof HTMLScriptElement)) watch.observe(el)
   document.addEventListener('visibilitychange', () => (document.hidden ? window.clearInterval(timer) : start()))
   start()
 }
