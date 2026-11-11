@@ -43,6 +43,7 @@
       <div class="mt-5 hidden flex-wrap items-center gap-3 sm:flex">
         @include('site::partials.cta', ['kind' => 'wa'])
         @include('site::partials.cta', ['kind' => 'consult'])
+         @include('site::partials.cta', ['kind' => 'call'])
       </div>
     </div>
   </div>
@@ -189,7 +190,7 @@
 <section class="band band-sky py-14 lg:py-20"><div class="container-x reveal">
   @include('site::partials.section-heading', ['center' => true, 'title' => __('home::index.videos_title'), 'text' => __('home::index.videos_text')])
   @php($single = $videoIds->count() === 1)
-  <div class="mt-8 {{ $single ? 'mx-auto max-w-[880px]' : 'snap-row sm:!grid sm:!grid-cols-2 lg:!grid-cols-3 lg:mx-auto lg:max-w-[1000px]' }}">
+  <div class="mt-8 {{ $single ? 'mx-auto max-w-[1180px]' : 'snap-row sm:!grid sm:!grid-cols-2 lg:!grid-cols-3 lg:mx-auto lg:max-w-[1000px]' }}">
     @foreach ($videoIds as $video)
       <button type="button" data-video="{{ $video['id'] }}" class="group block w-full text-left" aria-label="{{ __('home::index.watch_video') }}: {{ $video['title'] }}">
         <span class="lift relative block aspect-video overflow-hidden rounded-[28px] border border-line bg-fill shadow-lift"><img src="https://i.ytimg.com/vi/{{ $video['id'] }}/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" class="size-full object-cover transition-transform duration-500 group-hover:scale-[1.05]" /><span class="absolute inset-0 flex items-center justify-center"><span class="inline-flex {{ $single ? 'size-20' : 'size-14' }} items-center justify-center rounded-full bg-surface text-fg shadow-lift"><svg viewBox="0 0 24 24" class="ml-0.5 {{ $single ? 'size-8' : 'size-6' }}" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></span></span>
@@ -241,19 +242,5 @@
   </div>
 </section>
 
-{{-- Brochure: a bright download card right before the closing call to action --}}
-@if ($brochure = ($maps->map(fn ($m) => $brochures['map'][$m->id] ?? null)->filter()->first() ?? $brochures['first']))
-<section class="band band-mint py-14 lg:py-20"><div class="container-x reveal">
-  <div class="rounded-[28px] bg-surface shadow-lift ring-1 ring-line flex flex-col items-start gap-6 rounded-[28px] p-6 sm:flex-row sm:items-center sm:justify-between sm:p-10">
-    <div class="flex items-start gap-5">
-      <span class="grid size-14 shrink-0 place-items-center rounded-2xl bg-surface text-fg shadow-sm">@include('site::partials.icon', ['name' => 'file-check', 'class' => 'size-7'])</span>
-      <div><h2 class="font-display text-[28px] leading-tight text-fg sm:text-[36px]">{{ __('home::index.brochure_title') }}</h2><p class="mt-2 max-w-xl text-base text-text">{{ __('home::index.brochure_text') }}</p></div>
-    </div>
-    <div class="w-full shrink-0 sm:w-auto">
-      <a href="{{ $brochure['url'] }}" download="{{ $brochure['name'] }}" class="btn-consult w-full sm:w-auto">@include('site::partials.icon', ['name' => 'download', 'class' => 'size-4']) {{ __('home::index.brochure_download') }}</a>
-      <p class="mt-2 text-center text-sm text-text">{{ __('home::index.brochure_pdf', ['size' => $brochure['size']]) }}</p>
-    </div>
-  </div>
-</div></section>
-@endif
+
 @endsection
