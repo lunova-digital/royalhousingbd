@@ -5,7 +5,12 @@
 
 <section class="container-x pt-6 pb-16 lg:pb-24">
   <div class="scroll-row flex gap-2 overflow-x-auto pb-1" role="group" aria-label="{{ __('home::gallery.filter_photos') }}">
-    @foreach (['all' => __('home::gallery.all_photos')] + $listingTypes->pluck('name', 'slug')->all() + ['masterplan' => __('home::gallery.masterplans')] as $key => $label)
+    @foreach ([
+        'all' => __('home::gallery.all_photos'),
+        'videos' => __('home::gallery.all_videos'),
+    ] + $listingTypes->pluck('name', 'slug')->all() + [
+        'masterplan' => __('home::gallery.masterplans'),
+    ]; as $key => $label)
       <button type="button" data-gallery-filter="{{ $key }}" @if ($key === 'all') data-active @endif class="filter-chip">{{ $label }}</button>
     @endforeach
   </div>
