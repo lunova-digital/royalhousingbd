@@ -39,6 +39,8 @@
   <button type="button" data-offer-close aria-label="{{ __('site::layout.offer_close') }}" class="offer-x">@include('site::partials.icon', ['name' => 'x', 'class' => 'size-5'])</button>
   @if ($popup->image)
     <div class="offer-media"><img src="{{ \Modules\Site\Site::asset($popup->image) }}" alt="" width="1600" height="900" decoding="async" /></div>
+
+ 
   @else
     <div class="offer-media offer-media-plain" aria-hidden="true">@include('site::partials.icon', ['name' => 'tag', 'class' => 'size-14'])</div>
   @endif
