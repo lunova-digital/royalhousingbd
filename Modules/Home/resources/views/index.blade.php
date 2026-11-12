@@ -19,7 +19,7 @@
 @php($cta = [($settings['hero_cta_text'] ?? '') ?: __('site::common.view_all'), ($settings['hero_cta_link'] ?? '') ?: '/projects'])
 
 {{-- 2. Hero: a vivid, un-veiled photograph; the words and the finder sit on one white card so they are always easy to read --}}
-@php($slides = collect([$heroUpload ? $heroImg : null, '/images/premium/l-hero-1.webp', '/images/premium/l-hero-2.webp', '/images/premium/l-hero-3.webp', '/images/premium/hero-2.webp'])->filter()->take(4)->values())
+@php($slides = collect([$heroUpload ? $heroImg : null, '/images/premium/l-hero-1.webp', '/images/premium/l-hero-2.webp', '/images/premium/l-hero-3.webp', '/images/premium/hero-2.webp', '/images/premium/l-hero-5.avif', '/images/premium/l-hero-6.avif'])->filter()->take(6)->values())
 <section data-hero class="cine-hero relative isolate -mt-16 flex flex-col justify-end bg-page text-fg lg:-mt-[72px]">
   <div class="cine-slides absolute inset-0 -z-10 overflow-hidden" data-slides>
     @foreach ($slides as $i => $src)
@@ -43,7 +43,7 @@
       <div class="mt-5 hidden flex-wrap items-center gap-3 sm:flex">
         @include('site::partials.cta', ['kind' => 'wa'])
         @include('site::partials.cta', ['kind' => 'consult'])
-         @include('site::partials.cta', ['kind' => 'call'])
+         <!-- @include('site::partials.cta', ['kind' => 'call']) -->
       </div>
     </div>
   </div>

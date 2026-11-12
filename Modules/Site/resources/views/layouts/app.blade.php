@@ -242,7 +242,7 @@
           </div>
           <div class="mt-5 flex flex-col gap-3">
             @include('site::partials.cta', ['kind' => 'wa', 'class' => 'w-full '.($floatWa ? '' : 'lg:hidden')])
-            @include('site::partials.cta', ['kind' => 'consult', 'class' => 'w-full '.($floatConsult ? '' : 'lg:hidden')]) @include('site::partials.cta', ['kind' => 'consult', 'class' => 'w-full '.($floatConsult ? '' : 'lg:hidden')])
+            @include('site::partials.cta', ['kind' => 'consult', 'class' => 'w-full '.($floatConsult ? '' : 'lg:hidden')]) 
           </div>
           <p class="mt-4 text-center text-sm text-muted-fg">{{ __('site::layout.replies_fast') }}</p>
         </div>
