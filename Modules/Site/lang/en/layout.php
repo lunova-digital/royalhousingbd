@@ -88,6 +88,7 @@ return [
     'footer_listings' => 'Listings',
     'footer_contact' => 'Contact',
     'footer_blurb_short' => 'Plots, flats and properties with verified documents and an advisor beside you.',
+    'call_hotline' => 'Call hotline',
     'hotline' => 'Hotline',
     'email' => 'Email',
     'address' => 'Address',

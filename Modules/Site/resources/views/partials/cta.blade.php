@@ -1,8 +1,12 @@
 {{-- The two calls to action, used everywhere so the site has one WhatsApp button and one consult button.
-     @include('site::partials.cta', ['kind' => 'wa' | 'consult', 'class' => '', 'dark' => false, 'waHref' => null (WhatsApp: a pre-filled message link), 'ctaLabel' => null, 'ctaShort' => null (shorter label below xl)]) --}}
+     @include('site::partials.cta', ['kind' => 'wa' | 'call' | 'consult', 'class' => '', 'dark' => false, 'waHref' => null (WhatsApp: a pre-filled message link), 'ctaLabel' => null, 'ctaShort' => null (shorter label below xl)]) --}}
 @if ($kind === 'wa')
   @if ($settings['whatsapp_number'] ?? '')
     <a href="{{ $waHref ?? $whatsapp_float }}" target="_blank" rel="noreferrer" class="btn-wa {{ $class ?? '' }}">@include('site::partials.icon', ['name' => 'whatsapp', 'class' => 'size-5']) {{ $ctaLabel ?? __('site::layout.chat_whatsapp') }}</a>
+  @endif
+@elseif ($kind === 'call')
+  @if (preg_replace('/[^\d+]/', '', (string) ($settings['phone'] ?? '')) !== '')
+    <a href="tel:{{ preg_replace('/[^\d+]/', '', $settings['phone']) }}" class="btn-hotline {{ $class ?? '' }}">@include('site::partials.icon', ['name' => 'phone', 'class' => 'size-5']) {{ $ctaLabel ?? __('site::layout.call_hotline') }}</a>
   @endif
 @elseif (\Modules\Consultation\Availability::enabled() && ! request()->routeIs('consultation.index'))
   @php($fx = $fx ?? null)

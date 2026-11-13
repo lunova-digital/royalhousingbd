@@ -517,7 +517,7 @@ if (offer && offerWrap) {
     });
 }
 
-// Available now: type tabs. Desktop shows at most two rows of three and never an orphan card.
+// Available now: type tabs filter one horizontal carousel (arrows + swipe).
 const listingTabs = document.querySelector<HTMLElement>("[data-tabs-listings]");
 if (listingTabs) {
     const chips = Array.from(
@@ -526,6 +526,7 @@ if (listingTabs) {
     const cards = Array.from(
         listingTabs.querySelectorAll<HTMLElement>("[data-tab-card]"),
     );
+    const grid = listingTabs.querySelector<HTMLElement>("[data-tab-grid]");
     const apply = (key: string) => {
         for (const chip of chips)
             chip.setAttribute(
@@ -539,18 +540,7 @@ if (listingTabs) {
             c.hidden = !match.includes(c);
             c.removeAttribute("data-orphan");
         }
-        match.forEach((c, i) => {
-            if (i >= 6) c.hidden = true;
-        });
-        const shown = Math.min(match.length, 6);
-        if (shown > 3 && shown % 3)
-            match
-                .slice(shown - (shown % 3), shown)
-                .forEach((c) => c.setAttribute("data-orphan", ""));
-        else if (shown <= 3)
-            match
-                .slice(0, shown)
-                .forEach((c) => c.removeAttribute("data-orphan"));
+        grid?.scrollTo({ left: 0 });
     };
     for (const chip of chips)
         chip.addEventListener("click", () =>

@@ -113,6 +113,7 @@ async function boot(app: HTMLElement) {
   let byId = new Map<number, PlotEl>()
   let texts: { wrap: SVGGElement; a: number; cx: number; cy: number }[] = []
   let topLayer: SVGGElement | null = null
+  let mergeLayer: SVGGElement | null = null
   let layoutW = 1
   let layoutH = 1
   let shortSide = 40
@@ -170,6 +171,7 @@ async function boot(app: HTMLElement) {
     byId = new Map()
     texts = []
     topLayer = null
+    mergeLayer = null
     svg = null
     rot.replaceChildren()
     render()
@@ -421,16 +423,68 @@ async function boot(app: HTMLElement) {
     placeBadges()
   }
 
+  // Selected plots read as one shape: an outline of their union sits under the plots (the plots' own fills hide the seams).
+  function placeMerge() {
+    const first = svg?.querySelector('g.plan-plot')
+    if (!svg || !first?.parentNode) return
+    if (!mergeLayer) {
+      mergeLayer = document.createElementNS(SVG_NS, 'g')
+      mergeLayer.setAttribute('class', 'plan-merge')
+      mergeLayer.setAttribute('pointer-events', 'none')
+    }
+    if (mergeLayer.parentNode !== first.parentNode || mergeLayer.nextSibling !== first) first.parentNode.insertBefore(mergeLayer, first)
+    mergeLayer.replaceChildren()
+    const outline = document.createElementNS(SVG_NS, 'g')
+    outline.setAttribute('class', 'plan-merge-edge')
+    const bridge = document.createElementNS(SVG_NS, 'g')
+    for (const el of selected.values()) {
+      const shapes = el.g.querySelectorAll<SVGElement>(':scope > :is(path, polygon, rect, circle, ellipse, polyline):not(.plan-hit)')
+      const tf = el.g.getAttribute('transform')
+      const a = document.createElementNS(SVG_NS, 'g')
+      const b = document.createElementNS(SVG_NS, 'g')
+      if (tf) {
+        a.setAttribute('transform', tf)
+        b.setAttribute('transform', tf)
+      }
+      for (const shape of shapes) {
+        const fillColour = getComputedStyle(shape).fill
+        const ca = shape.cloneNode(false) as SVGElement
+        const cb = shape.cloneNode(false) as SVGElement
+        for (const c of [ca, cb]) {
+          c.removeAttribute('class')
+          c.removeAttribute('style')
+          c.removeAttribute('id')
+          c.setAttribute('vector-effect', 'non-scaling-stroke')
+          c.setAttribute('stroke-linejoin', 'round')
+        }
+        ca.setAttribute('fill', 'currentColor')
+        ca.setAttribute('stroke', 'currentColor')
+        ca.setAttribute('stroke-width', '9')
+        cb.setAttribute('fill', fillColour)
+        cb.setAttribute('stroke', fillColour)
+        cb.setAttribute('stroke-width', '3')
+        a.append(ca)
+        b.append(cb)
+      }
+      outline.append(a)
+      bridge.append(b)
+    }
+    mergeLayer.append(outline, bridge)
+  }
+
   function placeBadges() {
     if (!topLayer) return
     topLayer.replaceChildren()
+    placeMerge()
     const s = instance?.getTransform().scale ?? fit
-    const k = Math.max(1, 9 / (10 * s))
     for (const el of selected.values()) {
+      // The check sits inside the plot's top-right corner and never grows past a quarter of its short side.
+      const k = clamp(Math.max(1, 9 / (10 * s)), 0.35, (Math.min(el.w, el.h) * 0.26) / 9)
+      const r = 9 * k
       const g = document.createElementNS(SVG_NS, 'g')
       g.setAttribute('class', 'plan-badge-check')
-      const x = el.cx + el.w / 2 - 6
-      const y = el.cy - el.h / 2 + 6
+      const x = el.cx + el.w / 2 - r * 1.35
+      const y = el.cy - el.h / 2 + r * 1.6
       g.setAttribute('transform', `translate(${x} ${y}) rotate(${rotated ? -90 : 0}) scale(${k})`)
       g.innerHTML = '<circle r="9"/><path d="M-4 0.4 L-1.2 3.4 L4.4 -3"/>'
       topLayer.append(g)

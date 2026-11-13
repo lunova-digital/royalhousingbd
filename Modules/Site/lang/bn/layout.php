@@ -88,6 +88,7 @@ return [
     'footer_listings' => 'লিস্টিং',
     'footer_contact' => 'যোগাযোগ',
     'footer_blurb_short' => 'যাচাইকৃত কাগজপত্র ও আপনার পাশে একজন পরামর্শকসহ প্লট, ফ্ল্যাট ও প্রপার্টি।',
+    'call_hotline' => 'হটলাইনে কল',
     'hotline' => 'হটলাইন',
     'email' => 'ইমেইল',
     'address' => 'ঠিকানা',

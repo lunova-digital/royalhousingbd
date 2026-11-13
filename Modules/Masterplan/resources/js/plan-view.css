@@ -267,12 +267,11 @@ svg.plan .plan-plot.is-dimmed {
 svg.plan
     .plan-plot.is-selected
     :is(path, polygon, rect, circle, ellipse, polyline):not(.plan-hit) {
-    stroke: var(--color-ink-950) !important;
-    stroke-width: 2.5px !important;
-    vector-effect: non-scaling-stroke;
-    stroke-dasharray: none;
+    stroke: none !important;
+    stroke-width: 0 !important;
 }
-svg.plan .plan-plot.is-selected {
+svg.plan .plan-merge-edge {
+    color: var(--color-ink-950);
     filter: drop-shadow(0 2px 3px rgb(var(--primary-rgb) / 0.4));
 }
 svg.plan

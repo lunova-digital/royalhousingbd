@@ -125,6 +125,7 @@
             <p class="mt-4 text-base leading-relaxed text-text">{{ $settings['about_text'] ? \Illuminate\Support\Str::words($settings['about_text'], 18) : __('site::layout.footer_blurb_short') }}</p>
             <div class="mt-6 flex flex-col gap-3 sm:flex-row">
               @include('site::partials.cta', ['kind' => 'wa'])
+              @include('site::partials.cta', ['kind' => 'call'])
               @include('site::partials.cta', ['kind' => 'consult'])
             </div>
           </div>
@@ -242,6 +243,7 @@
           </div>
           <div class="mt-5 flex flex-col gap-3">
             @include('site::partials.cta', ['kind' => 'wa', 'class' => 'w-full '.($floatWa ? '' : 'lg:hidden')])
+            @include('site::partials.cta', ['kind' => 'call', 'class' => 'w-full'])
             @include('site::partials.cta', ['kind' => 'consult', 'class' => 'w-full '.($floatConsult ? '' : 'lg:hidden')]) 
           </div>
           <p class="mt-4 text-center text-sm text-muted-fg">{{ __('site::layout.replies_fast') }}</p>

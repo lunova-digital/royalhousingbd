@@ -77,7 +77,7 @@ export function SettingsPage() {
               <CardContent className="grid gap-4">
                 {text('whatsapp_number', 'WhatsApp number', { placeholder: '8801XXXXXXXXX', inputMode: 'tel' }, 'International format without + or spaces, e.g. 8801712345678.')}
                 <div className="grid gap-4 sm:grid-cols-2">
-                  {text('phone', 'Phone', { placeholder: '+880 17XX-XXXXXX' })}
+                  {text('phone', 'Hotline number', { placeholder: '+880 1XXX-XXXXXX', inputMode: 'tel' }, 'Shown as the “Call hotline” button next to WhatsApp across the site.')}
                   {text('email', 'Email', { type: 'email' })}
                 </div>
                 <Field id="address" label="Address">

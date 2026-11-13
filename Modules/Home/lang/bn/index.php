@@ -59,4 +59,6 @@ return [
     'consult_meta' => 'ফ্রি · :minutes মিনিট',
     'advisor_online' => 'পরামর্শক অনলাইনে',
     'advisor_away' => 'অফিস খুললে উত্তর দিই',
+    'prev' => 'আগের',
+    'next' => 'পরের',
 ];

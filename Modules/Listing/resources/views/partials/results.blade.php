@@ -15,7 +15,7 @@
       <span class="inline-flex size-14 items-center justify-center rounded-full bg-fill text-fg">@include('site::partials.icon', ['name' => 'search', 'class' => 'size-6'])</span>
       <h2 class="mt-5 max-w-md text-xl text-fg font-semibold">{{ __('listing::index.empty_title') }}</h2>
       <p class="mt-2 max-w-md text-[15px] text-muted-fg">{{ __('listing::index.empty_text') }}</p>
-      <div class="mt-6 flex flex-col gap-3 sm:flex-row">@include('site::partials.cta', ['kind' => 'wa'])@include('site::partials.cta', ['kind' => 'consult'])</div>
+      <div class="mt-6 flex flex-col gap-3 sm:flex-row">@include('site::partials.cta', ['kind' => 'wa'])@include('site::partials.cta', ['kind' => 'call'])@include('site::partials.cta', ['kind' => 'consult'])</div>
       <a href="{{ $path === '/projects' ? '/projects' : $path }}" data-clear-filters class="link-arrow mt-5">{{ __('listing::index.clear_filters') }}</a>
     </div>
   @endif

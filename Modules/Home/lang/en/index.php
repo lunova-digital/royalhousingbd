@@ -59,4 +59,6 @@ return [
     'consult_meta' => 'Free · :minutes min',
     'advisor_online' => 'Advisor online',
     'advisor_away' => 'Replies when the office opens',
+    'prev' => 'Previous',
+    'next' => 'Next',
 ];

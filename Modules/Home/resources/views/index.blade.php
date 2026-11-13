@@ -25,7 +25,7 @@
     @foreach ($slides as $i => $src)
       <div class="cine-slide {{ $i === 0 ? 'on' : '' }}" data-slide><img src="{{ $src }}" alt="" width="2000" height="1335" @if ($i === 0) fetchpriority="high" @else loading="lazy" @endif /></div>
     @endforeach
-    <div class="cine-top absolute inset-x-0 top-0 h-36"></div>
+    <div class="cine-top absolute inset-x-0 bottom-0 h-3/5"></div>
   </div>
   <div class="container-x pb-24 sm:pb-8 lg:pb-12">
     @if ($slides->count() > 1)
@@ -33,17 +33,11 @@
         @foreach ($slides as $i => $src)<button type="button" data-slide-to="{{ $i }}" aria-label="{{ $i + 1 }}" aria-pressed="{{ $i === 0 ? 'true' : 'false' }}"></button>@endforeach
       </div>
     @endif
-    <div class="hero-card cine-rise">
-      @if ($settings['hero_badge'] ?? '')<p class="eyebrow">{{ $site_name }} · {{ $settings['hero_badge'] }}</p>@endif
-      <h1 class="mt-2 font-display text-[34px] leading-[1.06] text-balance text-fg sm:text-[46px] lg:text-[52px]">{!! \Modules\Site\Site::emphasis($settings['hero_title']) !!}</h1>
-      @if ($settings['hero_subtitle'] ?? '')<p class="mt-3 hidden max-w-xl text-base text-text sm:block">{{ $settings['hero_subtitle'] }}</p>@endif
+    <div class="hero-plain cine-rise">
+      @if ($settings['hero_badge'] ?? '')<p class="mb-2 text-xs font-bold tracking-[0.18em] text-white uppercase [text-shadow:0_1px_10px_rgb(0_0_0/0.6)]">{{ $settings['hero_badge'] }}</p>@endif
+      <h1 class="font-display text-[34px] leading-[1.06] text-balance text-white sm:text-[46px] lg:text-[56px]">{!! \Modules\Site\Site::emphasis($settings['hero_title']) !!}</h1>
       <div class="mt-5" aria-label="{{ __('home::index.hero_search_label') }}">
         @include('site::partials.hero-finder', ['round' => true])
-      </div>
-      <div class="mt-5 hidden flex-wrap items-center gap-3 sm:flex">
-        @include('site::partials.cta', ['kind' => 'wa'])
-        @include('site::partials.cta', ['kind' => 'consult'])
-         <!-- @include('site::partials.cta', ['kind' => 'call']) -->
       </div>
     </div>
   </div>
@@ -98,6 +92,7 @@
       <div class="mt-7 flex flex-col gap-3 sm:flex-row">
         @include('site::partials.cta', ['kind' => 'consult', 'fx' => 'full'])
         @include('site::partials.cta', ['kind' => 'wa'])
+        @include('site::partials.cta', ['kind' => 'call'])
       </div>
       @php($online = \Modules\Consultation\Availability::current()->openNow())
       <p class="mt-4 flex items-center gap-2 text-sm font-medium text-text"><span class="relative flex size-2.5"><span class="{{ $online ? 'animate-ping bg-status-available' : '' }} absolute inline-flex size-full rounded-full opacity-60 motion-reduce:animate-none"></span><span class="relative inline-flex size-2.5 rounded-full {{ $online ? 'bg-status-available' : 'bg-muted-fg' }}"></span></span>{{ $online ? __('home::index.advisor_online') : __('home::index.advisor_away') }}</p>
@@ -115,8 +110,12 @@
     <button type="button" role="tab" data-tab-chip="all" aria-selected="true" class="shrink-0 rounded-full border border-line bg-surface px-4 py-2 text-sm font-medium text-text transition-colors duration-150 hover:border-action">{{ __('site::common.all') }}</button>
     @foreach ($tabTypes as $t)<button type="button" role="tab" data-tab-chip="{{ $t['key'] }}" aria-selected="false" class="shrink-0 rounded-full border border-line bg-surface px-4 py-2 text-sm font-medium text-text transition-colors duration-150 hover:border-action">{{ $t['label'] }}</button>@endforeach
   </div>
-  <div class="snap-row mt-6" data-tab-grid data-stagger>
+  <div class="relative">
+  <button type="button" data-slider-prev aria-label="{{ __('home::index.prev') }}" class="car-arrow left-1 lg:-left-4">@include('site::partials.icon', ['name' => 'arrow', 'class' => 'size-5 rotate-180'])</button>
+  <button type="button" data-slider-next aria-label="{{ __('home::index.next') }}" class="car-arrow right-1 lg:-right-4">@include('site::partials.icon', ['name' => 'arrow', 'class' => 'size-5'])</button>
+  <div class="car-row mt-6" data-tab-grid>
     @foreach ($all->take(12) as $listing)<div data-tab-card="{{ $listing->type }}">@include('listing::card', ['listing' => $listing])</div>@endforeach
+  </div>
   </div>
 </section>
 @endif
