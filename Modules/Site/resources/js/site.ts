@@ -316,120 +316,14 @@ if (chooser) {
     });
 }
 
-// Announcement ticker: one line at a time, cross-faded; dismissible for the session.
-const ticker = document.querySelector<HTMLElement>("[data-ticker]");
-if (ticker) {
-    try {
-        if (sessionStorage.getItem("ticker-dismissed"))
-            (ticker.closest("[data-ticker-wrap]") ?? ticker).remove();
-    } catch {
-        /* storage blocked: keep it */
-    }
-    const items = Array.from(
-        ticker.querySelectorAll<HTMLElement>("[data-ticker-item]"),
-    );
-    const dots = Array.from(
-        ticker.querySelectorAll<HTMLElement>("[data-ticker-dot]"),
-    );
-    const DWELL = 6000;
-    let current = 0;
-    let paused = false;
-    let timer = 0;
-
-    // Messages glide up (or down when going back) every few seconds; hovering or focusing the bar holds the current one.
-    const restart = () => {
-        window.clearTimeout(timer);
-        if (items.length < 2) return;
-        timer = window.setTimeout(function tick() {
-            if (paused) timer = window.setTimeout(tick, 1000);
-            else show(current + 1);
-        }, DWELL);
-    };
-    const show = (index: number, back = false) => {
-        const next = (index + items.length) % items.length;
-        if (next === current) return restart();
-        const from = items[current];
-        const to = items[next];
-        for (const item of items)
-            if (item !== from) item.removeAttribute("data-leaving");
-        if (back) {
-            from.setAttribute("data-back", "");
-            to.setAttribute("data-back", "");
-        }
-        void to.offsetWidth;
-        from.removeAttribute("data-on");
-        from.setAttribute("data-leaving", "");
-        to.setAttribute("data-on", "");
-        dots.forEach((dot, i) =>
-            i === next
-                ? dot.setAttribute("aria-current", "true")
-                : dot.removeAttribute("aria-current"),
-        );
-        current = next;
-        window.setTimeout(() => {
-            for (const item of items) {
-                if (item === items[current]) continue;
-                item.removeAttribute("data-leaving");
-                item.removeAttribute("data-back");
-            }
-            items[current].removeAttribute("data-back");
-        }, 650);
-        restart();
-    };
-
-    if (items.length > 1) {
-        ticker
-            .querySelector("[data-ticker-next]")
-            ?.addEventListener("click", () => show(current + 1));
-        ticker
-            .querySelector("[data-ticker-prev]")
-            ?.addEventListener("click", () => show(current - 1, true));
-        dots.forEach((dot, i) =>
-            dot.addEventListener("click", () => show(i, i < current)),
-        );
-        // Hovering or focusing the bar pauses the countdown, so nobody loses a message mid-read.
-        const hold = (on: boolean) => {
-            paused = on;
-        };
-        ticker.addEventListener("pointerenter", () => hold(true));
-        ticker.addEventListener("pointerleave", () => hold(false));
-        ticker.addEventListener("focusin", () => hold(true));
-        ticker.addEventListener("focusout", () => hold(false));
-        // Swipe on phones
-        let startX = 0;
-        ticker.addEventListener(
-            "touchstart",
-            (e) => (startX = e.touches[0].clientX),
-            { passive: true },
-        );
-        ticker.addEventListener("touchend", (e) => {
-            const dx = e.changedTouches[0].clientX - startX;
-            if (Math.abs(dx) > 40) show(current + (dx < 0 ? 1 : -1), dx > 0);
-        });
-        restart();
-    }
-    ticker
-        .querySelector("[data-ticker-dismiss]")
-        ?.addEventListener("click", () => {
-            (ticker.closest("[data-ticker-wrap]") ?? ticker).remove();
-            try {
-                sessionStorage.setItem("ticker-dismissed", "1");
-            } catch {
-                /* ignore */
-            }
-        });
-}
-
 // The offer pop-up: opens on every visit to the home page unless the visitor ticked "don't show this again" (kept per offer).
-// When it closes it flies up into the top bar, which opens to receive it.
+// When it closes it shrinks away towards the top of the page.
 const offer = document.querySelector<HTMLDialogElement>("[data-offer]");
-const offerWrap = document.querySelector<HTMLElement>("[data-ticker-wrap]");
-if (offer && offerWrap) {
+if (offer) {
     const key = offer.dataset.offerKey ?? "";
     const motionOk = !window.matchMedia("(prefers-reduced-motion: reduce)")
         .matches;
     const never = offer.querySelector<HTMLInputElement>("[data-offer-never]");
-    const reveal = () => offerWrap.removeAttribute("data-await");
     const remember = () => {
         if (!never?.checked) return;
         try {
@@ -444,10 +338,9 @@ if (offer && offerWrap) {
     } catch {
         /* ignore */
     }
-    if (optedOut || typeof offer.showModal !== "function") reveal();
-    else {
+    if (!optedOut && typeof offer.showModal === "function") {
         window.setTimeout(() => {
-            if (document.querySelector("dialog[open]")) return reveal();
+            if (document.querySelector("dialog[open]")) return;
             offer.showModal();
             offer
                 .querySelector<HTMLElement>(
@@ -464,7 +357,7 @@ if (offer && offerWrap) {
         leaving = true;
         if (!motionOk) {
             offer.close();
-            return reveal();
+            return;
         }
         const r = offer.getBoundingClientRect();
         const dx = window.innerWidth / 2 - (r.left + r.width / 2);
@@ -494,7 +387,6 @@ if (offer && offerWrap) {
                 },
                 () => offer.close(),
             );
-        window.setTimeout(reveal, 300);
     };
     for (const el of offer.querySelectorAll<HTMLElement>(
         "[data-offer-close]",
@@ -511,10 +403,7 @@ if (offer && offerWrap) {
     offer.addEventListener("click", (event) => {
         if (event.target === offer) dismiss();
     });
-    offer.addEventListener("close", () => {
-        remember();
-        reveal();
-    });
+    offer.addEventListener("close", remember);
 }
 
 // Available now: type tabs filter one horizontal carousel (arrows + swipe).

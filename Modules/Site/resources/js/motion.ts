@@ -93,7 +93,7 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-hero]')) {
       start()
     }),
   )
-  // The hero fills what is left of the first screen below the offers bar and header (the bar can close, fonts can reflow).
+  // The hero fills what is left of the first screen below the header (fonts can reflow).
   const fit = () => root.style.setProperty('--hero-top', `${Math.round(root.getBoundingClientRect().top + scrollY)}px`)
   fit()
   addEventListener('resize', fit)

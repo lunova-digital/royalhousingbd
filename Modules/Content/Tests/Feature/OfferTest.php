@@ -22,33 +22,29 @@ class OfferTest extends TestCase
         return $this->actingAs(User::factory()->create(['email' => 'admin@example.com']));
     }
 
-    public function test_the_demo_offer_opens_on_the_home_page_and_the_bar_is_on_every_page(): void
+    public function test_the_demo_offer_opens_on_the_home_page_and_there_is_no_top_bar(): void
     {
         Storage::fake('public');
         $this->seed(DemoSeeder::class);
 
-        // Home: the pop-up (every visit), with the way out, and the bar waiting for it
-        $this->get('/')->assertOk()->assertSee('data-ticker-wrap', false)->assertSee('data-await', false)
+        // Home: the pop-up (every visit), with the way out; no top bar anywhere
+        $this->get('/')->assertOk()->assertDontSee('data-ticker', false)->assertDontSee('data-await', false)
             ->assertSee('class="offer-dialog"', false)->assertSee('New plots released in Block C')->assertSee('See available plots')
             ->assertSee('Maybe later')->assertSee('data-offer-never', false)->assertSee('Don&#039;t show this again', false)
             ->assertSee('href="/plot" data-offer-close', false);
         $this->get('/?lang=bn')->assertOk()->assertSee('এটি আর দেখাবেন না');
 
-        // Other pages: just the bar, ready at once
+        // Other pages: neither the pop-up nor a bar
         foreach (['/about', '/projects'] as $path) {
-            $this->get($path)->assertOk()->assertSee('data-ticker-wrap', false)->assertSee('New plots released in Block C')
-                ->assertDontSee('offer-dialog', false)->assertDontSee('data-await', false);
+            $this->get($path)->assertOk()->assertDontSee('data-ticker', false)->assertDontSee('offer-dialog', false);
         }
     }
 
-    public function test_without_a_popup_there_is_only_the_bar_and_without_announcements_nothing(): void
+    public function test_an_announcement_without_a_popup_shows_nothing_on_the_site(): void
     {
         Storage::fake('public');
         TickerItem::query()->create(['text' => 'Office closed on Friday', 'active' => true]);
-        $this->get('/')->assertOk()->assertSee('Office closed on Friday')->assertDontSee('offer-dialog', false)->assertDontSee('data-await', false);
-
-        TickerItem::query()->delete();
-        $this->get('/')->assertOk()->assertDontSee('data-ticker-wrap', false);
+        $this->get('/')->assertOk()->assertDontSee('Office closed on Friday')->assertDontSee('offer-dialog', false)->assertDontSee('data-ticker', false);
     }
 
     public function test_the_offer_modal_uses_the_image_and_falls_back_to_whatsapp_without_a_link(): void

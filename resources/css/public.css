@@ -938,19 +938,7 @@ html.js [data-stagger]:not(.in) > * {
     border-color: var(--action);
 }
 
-/* Ticker: one announcement at a time, cross-fading */
-/* The offer pop-up (first visit), which then settles into the bar above: the bar opens as the pop-up flies up to it. */
-.ticker-wrap {
-    display: grid;
-    grid-template-rows: 1fr;
-    transition: grid-template-rows 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.ticker-wrap > .ticker {
-    min-height: 0;
-}
-html.js .ticker-wrap[data-await] {
-    grid-template-rows: 0fr;
-}
+/* The offer pop-up (first visit) */
 .offer-dialog {
     margin: auto;
     width: min(100% - 1.5rem, 34rem);
@@ -1153,67 +1141,8 @@ html.js .ticker-wrap[data-await] {
     .offer-dialog::backdrop {
         animation: none;
     }
-    .ticker-wrap {
-        transition: none;
-    }
 }
 
-/* Announcement bar: messages glide up to the next one; hovering pauses it. */
-.ticker-item {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(70%);
-    filter: blur(3px);
-    transition:
-        opacity 0.45s ease,
-        transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-        filter 0.45s ease,
-        visibility 0s 0.55s;
-}
-.ticker-item[data-on] {
-    opacity: 1;
-    visibility: visible;
-    transform: none;
-    filter: none;
-    transition-delay: 0s;
-}
-.ticker-item[data-leaving] {
-    transform: translateY(-70%);
-}
-.ticker-item[data-back] {
-    transform: translateY(-70%);
-}
-.ticker-item[data-back][data-on] {
-    transform: none;
-}
-.ticker-item[data-back][data-leaving] {
-    transform: translateY(70%);
-}
-.ticker-link {
-    display: inline-flex;
-    min-width: 0;
-    max-width: 100%;
-    align-items: center;
-    gap: 0.5rem;
-}
-.ticker-link:hover span:first-child {
-    text-decoration: underline;
-    text-underline-offset: 4px;
-}
-.ticker-arrow {
-    display: inline-flex;
-    flex: none;
-    color: var(--color-accent);
-    transition: transform 0.25s ease;
-}
-.ticker-link:hover .ticker-arrow,
-.ticker-link:focus-visible .ticker-arrow {
-    transform: translateX(4px);
-}
 .ticker-badge {
     display: inline-flex;
     flex: none;
@@ -1243,73 +1172,7 @@ html.js .ticker-wrap[data-await] {
     background: currentColor;
     animation: ticker-ping 2s ease-out infinite;
 }
-.ticker-nav {
-    display: inline-flex;
-    width: 1.75rem;
-    height: 1.75rem;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    border-radius: 9999px;
-    color: rgb(255 255 255 / 0.65);
-    transition:
-        background-color 0.2s,
-        color 0.2s;
-}
-.ticker-nav:hover,
-.ticker-nav:focus-visible {
-    background: rgb(255 255 255 / 0.12);
-    color: #fff;
-}
-.ticker-dots {
-    display: flex;
-    align-items: center;
-}
-.ticker-pip {
-    display: inline-flex;
-    height: 1.75rem;
-    width: 0.9rem;
-    align-items: center;
-    justify-content: center;
-}
-.ticker-pip span {
-    display: block;
-    height: 4px;
-    width: 4px;
-    border-radius: 9999px;
-    background: rgb(255 255 255 / 0.35);
-    transition:
-        width 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-        background-color 0.3s;
-}
-.ticker-pip[aria-current="true"] {
-    width: 1.5rem;
-}
-.ticker-pip[aria-current="true"] span {
-    width: 1.1rem;
-    background: var(--color-accent);
-}
 /* Phones: the dot alone for the badge, no arrows (swipe or tap the dots), and the message gets two lines. */
-.ticker-text {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    overflow: hidden;
-    line-height: 1.25;
-}
-.ticker-step {
-    display: none;
-}
-@media (min-width: 640px) {
-    .ticker-text {
-        display: block;
-        white-space: nowrap;
-        text-overflow: ellipsis;
-    }
-    .ticker-step {
-        display: inline-flex;
-    }
-}
 @media (max-width: 639.98px) {
     .ticker-badge {
         padding: 0.4rem;
@@ -1330,15 +1193,6 @@ html.js .ticker-wrap[data-await] {
     }
 }
 @media (prefers-reduced-motion: reduce) {
-    .ticker-item,
-    .ticker-item[data-leaving],
-    .ticker-item[data-back] {
-        transform: none;
-        filter: none;
-        transition:
-            opacity 0.2s ease,
-            visibility 0s;
-    }
     .ticker-dot::after {
         display: none;
     }
