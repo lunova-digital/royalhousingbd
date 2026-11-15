@@ -3,7 +3,7 @@
 site: rs-lunovadigital-net
 type: laravel
 domains:
-  - rs.lunovadigital.net
+  - royalhousingbd.com
 php: "8.3"
 node: "22"
 database: mysql
