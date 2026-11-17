@@ -20,7 +20,7 @@
 
 {{-- 2. Hero: a vivid, un-veiled photograph; the words and the finder sit on one white card so they are always easy to read --}}
 @php($slides = collect([$heroUpload ? $heroImg : null, '/images/premium/l-hero-1.webp', '/images/premium/l-hero-2.webp', '/images/premium/l-hero-3.webp', '/images/premium/hero-2.webp', '/images/premium/l-hero-5.avif', '/images/premium/l-hero-6.avif'])->filter()->take(6)->values())
-<section data-hero class="cine-hero relative isolate -mt-16 flex flex-col justify-end bg-page text-fg lg:-mt-[72px]">
+<section data-hero class="cine-hero relative isolate z-20 -mt-16 flex flex-col justify-end bg-page text-fg lg:-mt-[72px]">
   <div class="cine-slides absolute inset-0 -z-10 overflow-hidden" data-slides>
     @foreach ($slides as $i => $src)
       <div class="cine-slide {{ $i === 0 ? 'on' : '' }}" data-slide><img src="{{ $src }}" alt="" width="2000" height="1335" @if ($i === 0) fetchpriority="high" @else loading="lazy" @endif /></div>
