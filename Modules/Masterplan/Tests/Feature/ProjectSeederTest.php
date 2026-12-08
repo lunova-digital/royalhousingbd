@@ -38,11 +38,11 @@ class ProjectSeederTest extends TestCase
         Storage::disk('public')->assertExists($plot->brochure_path);
         $this->assertStringStartsWith('%PDF-', Storage::disk('public')->get($plot->brochure_path));
 
-        // The brochure follows the map: on its cards (/map and the homepage) and in a band on the homepage before the closing CTA
+        // The brochure follows the map: on its cards (/map and the homepage)
         $url = '/storage/'.$plot->brochure_path;
         $this->get('/map')->assertOk()->assertSee('Download brochure')->assertSee('href="'.$url.'"', false)->assertSee('download="corner-plot-block-c-brochure.pdf"', false);
-        $home = $this->get('/')->assertOk()->assertSee('Take the brochure with you')->assertSee('href="'.$url.'"', false);
-        $this->assertSame(2, substr_count($home->getContent(), 'href="'.$url.'"'));   // the map card and the band
+        $home = $this->get('/')->assertOk()->assertSee('href="'.$url.'"', false);
+        $this->assertSame(1, substr_count($home->getContent(), 'href="'.$url.'"'));   // the map card (the homepage band was removed)
         $this->get('/map/dhaka-icon-city')->assertOk()->assertSee('Dhaka Icon City');
         $this->get("/{$plot->type}/{$plot->slug}")->assertOk()->assertSee('Download brochure');
     }
