@@ -272,7 +272,7 @@ class Site
             return null;
         }
 
-        return ['url' => '/app/download', 'name' => 'Royal-Housing-BD.apk', 'path' => $path, 'version' => '1.1', 'android' => '8.0', 'size' => Number::fileSize((int) filesize($path), 1), 'sha256' => hash_file('sha256', $path)];
+        return ['url' => '/app/download', 'name' => 'Royal-Housing-BD.apk', 'path' => $path, 'version' => '1.2', 'android' => '8.0', 'size' => Number::fileSize((int) filesize($path), 1), 'sha256' => hash_file('sha256', $path)];
     }
 
     /**
