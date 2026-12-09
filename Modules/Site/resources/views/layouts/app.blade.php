@@ -27,10 +27,10 @@
     @if ($og_image)<meta name="twitter:image" content="{{ $og_image }}" />@endif
     <meta name="theme-color" content="#f7f4ee" />
     @if ($settings['logo'] ?? '')<link rel="icon" href="{{ \Modules\Site\Site::asset($settings['logo']) }}" />@else
-    <link rel="icon" href="/favicon.ico" sizes="32x32" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico?v=2" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
     @endif
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
     <link rel="manifest" href="/site.webmanifest" />
     {{-- Self-hosted fonts (public/fonts): preload the body face and the headline face for the language on screen --}}
     @if (app()->getLocale() === 'bn')
