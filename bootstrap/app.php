@@ -1,11 +1,12 @@
 <?php
 
 use Illuminate\Foundation\Application;
+use Illuminate\Foundation\Bootstrap\LoadEnvironmentVariables;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 
-return Application::configure(basePath: dirname(__DIR__))
+$app = Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
         commands: __DIR__.'/../routes/console.php',
@@ -32,3 +33,13 @@ return Application::configure(basePath: dirname(__DIR__))
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
     })->create();
+
+// cPanel layout where the web root is not <app>/public (see deploy/cpanel): PUBLIC_PATH in .env names it,
+// so artisan (cron, storage:link) and the web agree on where public files live.
+$app->afterBootstrapping(LoadEnvironmentVariables::class, function (Application $app): void {
+    if ($public = env('PUBLIC_PATH')) {
+        $app->usePublicPath($public);
+    }
+});
+
+return $app;

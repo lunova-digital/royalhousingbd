@@ -2,9 +2,10 @@
 
 namespace Modules\Listing\Support;
 
-use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Storage;
 use Modules\Listing\Models\Listing;
+use Modules\Media\Support\Gd;
+use Modules\Media\Support\Magick;
 use Modules\Site\Site;
 
 /**
@@ -56,9 +57,12 @@ final class OgImage
 
     private static function fromPhoto(string $source, string $target): bool
     {
+        if (! Magick::available()) {
+            return Gd::cover($source, $target, self::WIDTH, self::HEIGHT);
+        }
         foreach ([82, 74, 66] as $quality) {
-            $r = Process::run(['magick', $source.'[0]', '-auto-orient', '-resize', self::WIDTH.'x'.self::HEIGHT.'^', '-gravity', 'center', '-extent', self::WIDTH.'x'.self::HEIGHT, '-strip', '-interlace', 'JPEG', '-sampling-factor', '4:2:0', '-quality', (string) $quality, $target]);
-            if (! $r->successful()) {
+            $r = Magick::run(['magick', $source.'[0]', '-auto-orient', '-resize', self::WIDTH.'x'.self::HEIGHT.'^', '-gravity', 'center', '-extent', self::WIDTH.'x'.self::HEIGHT, '-strip', '-interlace', 'JPEG', '-sampling-factor', '4:2:0', '-quality', (string) $quality, $target]);
+            if (! $r?->successful()) {
                 return false;
             }
             if (filesize($target) < 250_000) {
@@ -86,9 +90,9 @@ final class OgImage
 
         $make = function (string $name, string $markup, int $width) use ($tmp, $env) {
             $out = "{$tmp}/{$name}.png";
-            $r = Process::env($env)->run(['magick', '-background', 'none', '-size', $width.'x', 'pango:'.$markup, $out]);
+            $r = Magick::run(['magick', '-background', 'none', '-size', $width.'x', 'pango:'.$markup, $out], $env);
 
-            return $r->successful() ? $out : null;
+            return $r?->successful() ? $out : null;
         };
         $titleImg = $make('title', '<span foreground="#FFFFFF" font_family="'.$serif.'" size="75776">'.$title.'</span>', 980);
         $priceImg = $make('price', '<span foreground="#C9A96E" font_family="Manrope ExtraLight SemiBold" size="40960">'.$esc($price).'</span>', 980);
@@ -104,13 +108,13 @@ final class OgImage
         }
         array_push($args, '-fill', '#C9A96E', '-draw', 'rectangle 110,226 230,229');
         array_push($args, $titleImg, '-geometry', '+110+262', '-composite');
-        $titleHeight = (int) trim(Process::run(['magick', 'identify', '-format', '%h', $titleImg])->output());
+        $titleHeight = (int) trim(Magick::run(['magick', 'identify', '-format', '%h', $titleImg])?->output() ?? '');
         array_push($args, $priceImg, '-geometry', '+110+'.(262 + $titleHeight + 28), '-composite');
         if ($metaImg) {
             array_push($args, $metaImg, '-gravity', 'SouthWest', '-geometry', '+110+84', '-composite');
         }
         array_push($args, '-strip', '-interlace', 'JPEG', '-quality', '86', $target);
 
-        return Process::env($env)->run($args)->successful();
+        return Magick::run($args, $env)?->successful() ?? false;
     }
 }

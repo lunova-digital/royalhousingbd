@@ -3,16 +3,18 @@
 namespace Modules\Media\Services;
 
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Modules\Media\Support\Gd;
+use Modules\Media\Support\Magick;
 
 /**
  * Stores uploaded images on the public disk (served at /storage) and
  * optimises them on the way in (NFR-002) with ImageMagick: re-encoded,
  * capped in width, with an optional thumbnail for grids. Without ImageMagick
- * the original is stored as-is.
+ * (or where processes cannot be started, as on shared hosting) PHP's GD does
+ * the same; without both, the original is stored as-is.
  */
 class ImageStore
 {
@@ -71,19 +73,13 @@ class ImageStore
 
     private static function write(string $source, string $target, int $maxWidth): void
     {
-        if (self::hasMagick()) {
-            $result = Process::run(['magick', $source, '-auto-orient', '-strip', '-resize', "{$maxWidth}>", '-quality', '82', $target]);
-            if ($result->successful()) {
-                return;
-            }
+        $result = Magick::run(['magick', $source, '-auto-orient', '-strip', '-resize', "{$maxWidth}>", '-quality', '82', $target]);
+        if ($result?->successful() && is_file($target)) {
+            return;
+        }
+        if (Gd::resize($source, $target, $maxWidth)) {
+            return;
         }
         copy($source, $target);
-    }
-
-    private static ?bool $magick = null;
-
-    private static function hasMagick(): bool
-    {
-        return self::$magick ??= Process::run(['magick', '-version'])->successful();
     }
 }

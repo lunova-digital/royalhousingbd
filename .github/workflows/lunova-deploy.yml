@@ -29,6 +29,8 @@ permissions:
 
 jobs:
   lunova:
+    # Only our own repository deploys to our server; a fork (the client's copy) skips this workflow.
+    if: github.repository_owner == 'lunova-digital'
     uses: lunova-digital/lunova-deploy/.github/workflows/deploy.yml@v6
     with:
       mode: ${{ github.event_name == 'pull_request' && 'check' || inputs.mode || 'deploy' }}

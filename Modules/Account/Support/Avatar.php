@@ -3,10 +3,11 @@
 namespace Modules\Account\Support;
 
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Modules\Account\Models\Member;
+use Modules\Media\Support\Gd;
+use Modules\Media\Support\Magick;
 
 /** Profile pictures: cropped to a centred square, 256px, WebP, on the public disk. */
 final class Avatar
@@ -23,9 +24,12 @@ final class Avatar
         $size = self::SIZE;
 
         // -auto-orient respects phone photos; the crop is the largest centred square (the browser's cropper already framed it).
-        $result = Process::run(['magick', $file->getRealPath().'[0]', '-auto-orient', '-gravity', 'center', '-crop', '1:1+0+0', '+repage', '-resize', "{$size}x{$size}", '-strip', '-quality', '84', $target]);
-        if (! $result->successful() || ! is_file($target)) {
-            // No ImageMagick on this server: keep the upload as it came (the page crops it with CSS).
+        $result = Magick::run(['magick', $file->getRealPath().'[0]', '-auto-orient', '-gravity', 'center', '-crop', '1:1+0+0', '+repage', '-resize', "{$size}x{$size}", '-strip', '-quality', '84', $target]);
+        if (! $result?->successful() || ! is_file($target)) {
+            if (Gd::square($file->getRealPath(), $target, $size)) {
+                return $name;
+            }
+            // Neither ImageMagick nor GD can do it here: keep the upload as it came (the page crops it with CSS).
             $name = 'avatars/'.$member->id.'-'.Str::lower(Str::random(8)).'.'.($file->guessExtension() ?: 'jpg');
             $disk->putFileAs('avatars', $file, basename($name));
         }

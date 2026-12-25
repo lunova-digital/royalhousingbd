@@ -14,3 +14,8 @@ Artisan::command('inspire', function () {
 Schedule::call(fn () => ConsultationReminders::send())->name('consultation-reminders')->everyFifteenMinutes()->withoutOverlapping();
 Schedule::call(fn () => AdminNotification::prune())->name('prune-notifications')->daily();
 Schedule::command('queue:prune-failed --hours=168')->daily();
+
+// No always-on worker (shared hosting): the scheduler runs the queue for up to a minute, every minute.
+if (config('queue.from_scheduler')) {
+    Schedule::command('queue:work --stop-when-empty --max-time=50 --tries=3')->name('queue-drain')->everyMinute()->withoutOverlapping(5);
+}

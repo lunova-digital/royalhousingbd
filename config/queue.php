@@ -3,6 +3,12 @@
 return [
 
     /*
+    | Hosts that cannot keep a worker running (shared cPanel hosting) set QUEUE_FROM_SCHEDULER=true:
+    | the scheduler then drains the queue every minute, so one cron line runs everything.
+    */
+    'from_scheduler' => (bool) env('QUEUE_FROM_SCHEDULER', false),
+
+    /*
     |--------------------------------------------------------------------------
     | Default Queue Connection Name
     |--------------------------------------------------------------------------
