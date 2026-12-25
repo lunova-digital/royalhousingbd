@@ -40,7 +40,7 @@ git ls-files -z | grep -zvE "$EXCLUDE" | rsync -a --from0 --files-from=- "$root"
 rsync -a "$root/public/build/" "$stage/public/build/"
 
 # Dependencies without dev packages, optimised autoloader.
-composer install --working-dir="$stage" --no-dev --prefer-dist --optimize-autoloader --no-interaction --no-scripts
+composer install --working-dir="$stage" --no-dev --prefer-dist --optimize-autoloader --no-interaction --no-scripts --no-plugins
 (cd "$stage" && php artisan package:discover --ansi >/dev/null)
 
 # Empty folders the app writes to.

@@ -7,7 +7,7 @@
 - **Public site:** server-rendered Blade pages with small TypeScript scripts. English and Bangla.
 - **Admin panel:** React 19 + Tailwind v4 (shadcn/base-ui), served under `/admin`, talking to JSON under `/api/admin`.
 - **Build:** Vite. **Images:** ImageMagick (resize, thumbnails, share images).
-- **Hosting:** a Lunova server, deployed from GitHub (see [OPERATIONS](OPERATIONS.md)).
+- **Hosting:** any PHP host with MySQL/MariaDB, including shared cPanel hosting (see [INSTALL-CPANEL](INSTALL-CPANEL.md)).
 - **Tests:** PHPUnit on in-memory SQLite (`php artisan test`); style with Laravel Pint.
 
 ## Modules (`Modules/<Name>/`)
@@ -43,7 +43,7 @@ A module only provides what its module class declares (routes, views, migrations
 
 - **Queue worker** (`queue:work`, database queue): sends notification emails.
 - **Scheduler** (`schedule:run`, every minute): consultation reminders about 24 hours ahead, pruning read inbox lines after 90 days, pruning failed jobs after 7 days.
-- Both are switched on in `.lunova.yml` (`queue: true`, `scheduler: true`).
+- On a server with long-running processes, run `queue:work` under a process manager and `schedule:run` every minute from cron. On shared hosting set `QUEUE_FROM_SCHEDULER=true` and use only the one cron line.
 
 ## Third parties
 
@@ -65,4 +65,4 @@ There is no SMS gateway, push-notification service or payment provider.
 
 ## Configuration
 
-Environment values live in the server's `.env` (never in git). `.env.example` lists every key. Secret values reach the server as sealed values committed in `.lunova/env.sealed`, readable only by the server.
+Environment values live in the server's `.env` file (never in git). `.env.example` lists every key and [ENV-REFERENCE](ENV-REFERENCE.md) explains each one. The email server is the exception: it is saved from the admin panel (encrypted with `APP_KEY`).
