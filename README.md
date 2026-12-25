@@ -13,6 +13,10 @@ Gallery (derived from listing and masterplan photos), Contact (info cards + a
 form that opens WhatsApp), Privacy and Terms. All copy and assets are our own;
 theme tokens live in `resources/css/app.css` under `@theme`.
 
+## Delivery documents
+
+[Handover](docs/HANDOVER.md) · [Admin user guide](docs/USER-GUIDE.md) · [Notifications](docs/NOTIFICATIONS.md) · [Architecture](docs/ARCHITECTURE.md) · [Operations](docs/OPERATIONS.md) · [Database and file access](docs/ACCESS.md)
+
 ## Quickstart
 
 ```sh
@@ -20,6 +24,7 @@ cp .env.example .env
 composer install
 php artisan key:generate
 php artisan migrate --seed      # admin + demo content (demo is skipped in production)
+php artisan queue:listen        # second terminal: sends notification emails (QUEUE_CONNECTION=database)
 php artisan storage:link        # uploads at storage/app/public → /storage
 
 pnpm install
