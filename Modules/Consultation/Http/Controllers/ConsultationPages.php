@@ -88,7 +88,7 @@ class ConsultationPages
         ];
     }
 
-    /** Tell the admin (inbox and email, as set under Settings → Notifications); a failure there never loses the booking. */
+    /** Tell the admin (inbox and email, as set under Leads → Notification settings); a failure there never loses the booking. */
     private function notify(Consultation $consultation): void
     {
         Notifier::consultationBooked($consultation);

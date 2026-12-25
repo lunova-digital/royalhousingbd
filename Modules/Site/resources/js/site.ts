@@ -207,7 +207,7 @@ for (const tabs of document.querySelectorAll<HTMLElement>("[data-tabs]")) {
     }
 }
 
-// Contact form → WhatsApp, plus a copy to the admin's inbox (Settings → Notifications can switch the copy off).
+// Contact form → WhatsApp, plus a copy to the admin's inbox (Leads → Notification settings can switch the copy off).
 // The page passes the field labels (data-whatsapp-labels) in the visitor's language.
 const form = document.querySelector<HTMLFormElement>("[data-whatsapp-form]");
 if (form) {

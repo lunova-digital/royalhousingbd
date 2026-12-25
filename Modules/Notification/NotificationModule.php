@@ -14,7 +14,7 @@ use Laramod\Contracts\ProvidesViteEntries;
 /**
  * Tells the admin what happens on the site: an inbox that keeps every event, an email per
  * event the admin switches on (sent from the queue), the contact form's messages, and the
- * reminders the scheduler sends. Settings → Notifications holds the switches.
+ * reminders the scheduler sends. Leads → Notification settings holds the switches.
  */
 class NotificationModule implements Module, ProvidesApiRoutes, ProvidesDashboardScripts, ProvidesMigrations, ProvidesRoutes, ProvidesViews, ProvidesViteEntries
 {
