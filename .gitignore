@@ -31,3 +31,7 @@ Thumbs.db
 /mobile/ios
 /mobile/node_modules
 /tmp
+
+# Generated share-picture cache (paths inside are machine-specific)
+/storage/framework/og
+/dist
