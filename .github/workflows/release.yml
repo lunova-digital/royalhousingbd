@@ -1,0 +1,34 @@
+# Pushing a tag such as v1.0.0 builds the upload-ready package and publishes it as a GitHub Release.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_sqlite, gd, intl, zip, curl, fileinfo, exif
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: corepack enable
+      - run: composer install --prefer-dist --no-interaction
+      - run: cp .env.example .env && php artisan key:generate
+      - name: Build the package
+        run: scripts/build-release.sh "${GITHUB_REF_NAME#v}"
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --title "Royal Housing BD ${GITHUB_REF_NAME#v}" --notes-file CHANGELOG.md \
+            dist/royalhousingbd-*.zip dist/royalhousingbd-*.zip.sha256 docs/THIRD-PARTY-LICENSES.md

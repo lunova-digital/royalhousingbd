@@ -1,0 +1,30 @@
+# Runs the checks on every push and pull request, in any copy of the repository (no secrets, no server).
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_sqlite, gd, intl, zip, curl, fileinfo, exif
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: corepack enable
+      - run: composer install --prefer-dist --no-interaction
+      - run: cp .env.example .env && php artisan key:generate
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: vendor/bin/pint --test
+      - run: php artisan test

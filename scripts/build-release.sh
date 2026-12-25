@@ -40,7 +40,8 @@ git ls-files -z | grep -zvE "$EXCLUDE" | rsync -a --from0 --files-from=- "$root"
 rsync -a "$root/public/build/" "$stage/public/build/"
 
 # Dependencies without dev packages, optimised autoloader.
-composer install --working-dir="$stage" --no-dev --prefer-dist --optimize-autoloader --no-interaction
+composer install --working-dir="$stage" --no-dev --prefer-dist --optimize-autoloader --no-interaction --no-scripts
+(cd "$stage" && php artisan package:discover --ansi >/dev/null)
 
 # Empty folders the app writes to.
 mkdir -p "$stage"/storage/app/public "$stage"/storage/app/private "$stage"/storage/framework/{cache/data,sessions,views,og} "$stage"/storage/logs "$stage"/bootstrap/cache
@@ -53,9 +54,9 @@ mkdir -p "$stage"/storage/app/public "$stage"/storage/app/private "$stage"/stora
 } > "$stage/RELEASE.txt"
 
 # Nothing private may be in the package.
-if grep -rIlE '(BEGIN [A-Z ]*PRIVATE KEY|152\.42\.|lunova-digital/lunova-deploy|env\.sealed)' "$stage" --exclude-dir=vendor >/dev/null 2>&1; then
+if grep -rIlE '(BEGIN [A-Z ]*PRIVATE KEY|152\.42\.|lunova-digital/lunova-deploy|env\.sealed)' "$stage" --exclude-dir=vendor --exclude=build-release.sh >/dev/null 2>&1; then
   echo "A private marker was found in the package; stopping." >&2
-  grep -rIlE '(BEGIN [A-Z ]*PRIVATE KEY|152\.42\.|lunova-digital/lunova-deploy|env\.sealed)' "$stage" --exclude-dir=vendor >&2
+  grep -rIlE '(BEGIN [A-Z ]*PRIVATE KEY|152\.42\.|lunova-digital/lunova-deploy|env\.sealed)' "$stage" --exclude-dir=vendor --exclude=build-release.sh >&2
   exit 1
 fi
 [ ! -e "$stage/.env" ] || { echo ".env must not be in the package" >&2; exit 1; }
