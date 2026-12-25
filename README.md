@@ -2,7 +2,7 @@
 
 Real estate platform from the SRS (`tmp/Final SRS - Royalhousingbd.com.pdf`):
 a public website (Blade), a single-admin React panel, and Android/iOS WebView
-shells. Laravel 13 / PHP 8.3+, sqlite by default, Vite + React 19 + Tailwind v4.
+shells. Laravel 13 / PHP 8.3+, MySQL/MariaDB (tests run on in-memory sqlite), Vite + React 19 + Tailwind v4.
 
 The public site uses the "Ivory & Ink" theme: a warm ivory page, white bordered cards,
 near-black ink for headings and dark bands, one brass accent, Plus Jakarta Sans headings
