@@ -6,8 +6,8 @@ What you are receiving, what you own, and where to read more.
 
 | Part | Where | Notes |
 | --- | --- | --- |
-| Website and admin panel | this repository (`royahousingbd`), branch `laravel` | Laravel 13 / PHP 8.3, MySQL, Blade public site, React admin. Live at <https://royalhousingbd.com>. |
-| Android app | repository `royalhousingbd-android` | Native Kotlin shell that shows the website, v1.2, package `lunovadigital.royalhousingbd`. |
+| Website and admin panel | <https://github.com/lunova-digital/royalhousingbd> (branch `laravel`) | Laravel 13 / PHP 8.3, MySQL, Blade public site, React admin. Live at <https://royalhousingbd.com>. |
+| Android app | <https://github.com/lunova-digital/royalhousingbd-android> | Native Kotlin shell that shows the website, v1.2, package `lunovadigital.royalhousingbd`. |
 | iOS app | **not included yet** | There is no iOS project. `mobile/` in this repository is a Capacitor starting point (see [ARCHITECTURE](ARCHITECTURE.md#mobile-apps)). Apple signing and the App Store need your own Apple Developer account. |
 | Hosting | Lunova Digital server | Deploys, TLS certificate, database and uploaded files. See [OPERATIONS](OPERATIONS.md). |
 
