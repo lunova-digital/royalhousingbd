@@ -1,6 +1,6 @@
 # Admin user guide
 
-Sign in at **https://royalhousingbd.com/admin** (the admin login page is at `/login`). Use the menu on the left. The bell at the top right shows how many things need your attention.
+Sign in at **your-domain/admin** (it opens the admin login page, `/admin/login`; the public member sign-in at `/login` is a different page). Use the menu on the left. The bell at the top right shows how many things need your attention.
 
 > First thing: sign in, open your account menu and **change the password**.
 
