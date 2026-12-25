@@ -1,6 +1,7 @@
 {{-- The notification panel: a card under the bell on desktop, a bottom sheet on phones. Server-rendered; guests need nothing. --}}
 @php($notices = \Modules\Site\Site::notices())
-<dialog id="notif-dialog" class="notif-dialog" data-notif-dialog aria-labelledby="notif-heading">
+@php($member = auth('member')->user())
+<dialog id="notif-dialog" class="notif-dialog" data-notif-dialog @if ($member) data-notif-seen-url="/account/notices/seen" data-notif-seen="{{ $member->notices_seen_at?->timestamp ?? 0 }}" @endif aria-labelledby="notif-heading">
   <div class="notif-grip" aria-hidden="true"><span></span></div>
   <div class="notif-head">
     <h2 id="notif-heading">{{ __('site::layout.notif_title') }}</h2>

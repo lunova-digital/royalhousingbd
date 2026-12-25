@@ -5,13 +5,12 @@ namespace Modules\Consultation\Http\Controllers;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Mail;
 use Modules\Consultation\Availability;
 use Modules\Consultation\Http\Requests\BookingRequest;
-use Modules\Consultation\Mail\ConsultationBooked;
 use Modules\Consultation\Models\Consultation;
 use Modules\Consultation\Services\Scheduler;
 use Modules\Listing\Models\ListingType;
+use Modules\Notification\Services\Notifier;
 use Modules\Site\Site;
 
 /** The public side: the booking page, the slot feed, the booking itself and its confirmation. */
@@ -89,18 +88,10 @@ class ConsultationPages
         ];
     }
 
-    /** Tell the consultant by email when one is set; a mail failure never loses the booking. */
+    /** Tell the admin (inbox and email, as set under Settings → Notifications); a failure there never loses the booking. */
     private function notify(Consultation $consultation): void
     {
-        $to = Site::settings()['email'] ?? '';
-        if ($to === '') {
-            return;
-        }
-        try {
-            Mail::to($to)->send(new ConsultationBooked($consultation));
-        } catch (\Throwable $e) {
-            report($e);
-        }
+        Notifier::consultationBooked($consultation);
     }
 
     /** Topics the widget offers: the listing types plus two general ones. */

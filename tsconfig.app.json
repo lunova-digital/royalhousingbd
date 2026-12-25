@@ -49,6 +49,9 @@
       "@consultation/*": [
         "./Modules/Consultation/resources/*"
       ],
+      "@notification/*": [
+        "./Modules/Notification/resources/*"
+      ],
       "@service/*": [
         "./Modules/Service/resources/*"
       ],

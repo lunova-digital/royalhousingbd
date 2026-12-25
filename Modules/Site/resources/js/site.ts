@@ -207,7 +207,7 @@ for (const tabs of document.querySelectorAll<HTMLElement>("[data-tabs]")) {
     }
 }
 
-// Contact form → WhatsApp (SRS: no enquiry storage; all contact is WhatsApp).
+// Contact form → WhatsApp, plus a copy to the admin's inbox (Settings → Notifications can switch the copy off).
 // The page passes the field labels (data-whatsapp-labels) in the visitor's language.
 const form = document.querySelector<HTMLFormElement>("[data-whatsapp-form]");
 if (form) {
@@ -233,6 +233,22 @@ if (form) {
         const url = number
             ? `https://wa.me/${number}?text=${encodeURIComponent(lines.join("\n"))}`
             : `mailto:?subject=${encodeURIComponent(String(data.get("subject")))}&body=${encodeURIComponent(lines.join("\n"))}`;
+        // Tell the admin too (inbox + email); the visitor's WhatsApp message is what carries the conversation.
+        void fetch("/contact/lead", {
+            method: "POST",
+            keepalive: true,
+            headers: {
+                "Content-Type": "application/json",
+                Accept: "application/json",
+                "X-CSRF-TOKEN":
+                    document.querySelector<HTMLMetaElement>(
+                        'meta[name="csrf-token"]',
+                    )?.content ?? "",
+            },
+            body: JSON.stringify(Object.fromEntries(data)),
+        }).catch(() => {
+            /* the WhatsApp message still goes */
+        });
         window.open(url, "_blank", "noopener");
     });
 }
@@ -797,7 +813,8 @@ for (const form of document.querySelectorAll<HTMLFormElement>(
     );
 }
 
-// Notifications: a guest's red number is what was published after they last opened the bell (kept in their browser).
+// Notifications: a guest's red number is what was published after they last opened the bell (kept in their browser);
+// a signed-in member's is kept on the server (data-notif-seen-url), so it follows them to another phone.
 // Opening the panel marks everything read; the notices that were new stay highlighted until it is closed.
 const bell = document.querySelector<HTMLButtonElement>("[data-notif-open]");
 const panel = document.querySelector<HTMLDialogElement>("[data-notif-dialog]");
@@ -807,7 +824,10 @@ if (bell && panel) {
         panel.querySelectorAll<HTMLElement>("[data-notif-t]"),
     );
     const KEY = "rh-notif-seen";
+    const memberUrl = panel.dataset.notifSeenUrl;
+    let memberSeen = Number(panel.dataset.notifSeen) || 0;
     const seen = () => {
+        if (memberUrl) return memberSeen;
         try {
             return Number(localStorage.getItem(KEY)) || 0;
         } catch {
@@ -850,10 +870,29 @@ if (bell && panel) {
             0,
             ...rows.map((row) => Number(row.dataset.notifT)),
         );
-        try {
-            localStorage.setItem(KEY, String(Math.max(newest, seen())));
-        } catch {
-            /* storage blocked: the number comes back next page */
+        if (memberUrl) {
+            memberSeen = Math.max(newest, memberSeen);
+            void fetch(memberUrl, {
+                method: "POST",
+                keepalive: true,
+                headers: {
+                    "Content-Type": "application/json",
+                    Accept: "application/json",
+                    "X-CSRF-TOKEN":
+                        document.querySelector<HTMLMetaElement>(
+                            'meta[name="csrf-token"]',
+                        )?.content ?? "",
+                },
+                body: JSON.stringify({ seen: memberSeen }),
+            }).catch(() => {
+                /* offline: the number comes back next page */
+            });
+        } else {
+            try {
+                localStorage.setItem(KEY, String(Math.max(newest, seen())));
+            } catch {
+                /* storage blocked: the number comes back next page */
+            }
         }
         paint();
         place();

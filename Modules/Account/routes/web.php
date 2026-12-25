@@ -26,6 +26,7 @@ $router->post('/account/pending-save', [SavedController::class, 'pending']);
 
 $router->middleware('auth:member')->prefix('account')->group(function (Router $router) {
     $router->redirect('/', '/account/saved');
+    $router->post('notices/seen', [ProfileController::class, 'noticesSeen']);
     $router->get('saved', [SavedController::class, 'index'])->name('account.saved');
     $router->put('saved/{listing}', [SavedController::class, 'save']);
     $router->delete('saved/{listing}', [SavedController::class, 'remove']);

@@ -6,6 +6,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
@@ -17,6 +18,18 @@ use Modules\Site\Site;
 /** The member's profile: every field optional, but an email or a mobile number must stay (it is how they log in). */
 class ProfileController
 {
+    /** The header bell: remember the newest notice this member has seen (it only moves forward). */
+    public function noticesSeen(Request $request): JsonResponse
+    {
+        $seen = $request->validate(['seen' => ['required', 'integer', 'min:0', 'max:4102444800']])['seen'];
+        $member = $request->user('member');
+        if ($seen > ($member->notices_seen_at?->timestamp ?? 0)) {
+            $member->forceFill(['notices_seen_at' => Carbon::createFromTimestamp($seen)])->save();
+        }
+
+        return response()->json([], 204);
+    }
+
     public function show(Request $request): View
     {
         return view('account::profile', Site::page(['title' => __('account::profile.title'), 'nav' => ''], ['member' => $request->user('member')]));

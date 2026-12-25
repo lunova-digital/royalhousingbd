@@ -22,7 +22,7 @@ class Member extends Authenticatable implements CanResetPasswordContract
 
     protected function casts(): array
     {
-        return ['password' => 'hashed', 'email_verified_at' => 'datetime'];
+        return ['password' => 'hashed', 'email_verified_at' => 'datetime', 'notices_seen_at' => 'datetime'];
     }
 
     public function savedListings(): BelongsToMany

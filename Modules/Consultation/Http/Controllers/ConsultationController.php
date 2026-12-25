@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Modules\Consultation\Availability;
 use Modules\Consultation\Models\Consultation;
+use Modules\Notification\Services\Notifier;
 use Modules\Settings\Settings;
 
 /** The admin's bookings list and availability, under /api/admin/consultations. */
@@ -40,7 +41,11 @@ class ConsultationController
             'status' => ['sometimes', Rule::in(Consultation::STATUSES)],
             'admin_notes' => ['sometimes', 'nullable', 'string', 'max:5000'],
         ]);
+        $from = $consultation->status;
         $consultation->update($data);
+        if ($consultation->status !== $from) {
+            Notifier::consultationChanged($consultation, $from);
+        }
 
         return response()->json(['consultation' => $this->row($consultation->load('listing')), 'counts' => self::counts()]);
     }

@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 use Modules\Account\Models\Member;
 use Modules\Account\Support\Identifier;
+use Modules\Notification\Services\Notifier;
 use Modules\Site\Site;
 
 /**
@@ -81,6 +82,7 @@ class AuthController
             $column => $id['value'],
             'password' => $data['password'],
         ]);
+        Notifier::memberRegistered($member);
         Auth::guard('member')->login($member, true);
         $request->session()->regenerate();
 

@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Auth;
 use Laravel\Socialite\Facades\Socialite;
 use Modules\Account\Models\Member;
 use Modules\Account\Models\SavedListing;
+use Modules\Notification\Services\Notifier;
 
 /** Continue with Google. An existing account with the same email is linked, never duplicated. */
 class SocialController
@@ -45,6 +46,7 @@ class SocialController
             $member->forceFill(['google_id' => $google->getId(), 'email_verified_at' => $member->email_verified_at ?? ($email ? now() : null)])->save();
         } else {
             $member = Member::query()->create(['name' => $google->getName(), 'email' => $email, 'google_id' => $google->getId(), 'email_verified_at' => $email ? now() : null]);
+            Notifier::memberRegistered($member);
         }
 
         Auth::guard('member')->login($member, true);
