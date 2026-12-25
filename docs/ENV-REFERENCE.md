@@ -9,7 +9,7 @@ The `.env` file sits in the application folder and is **never** published or com
 | `APP_KEY` | generated | **Create once with `php artisan key:generate --force`. Never change or lose it:** the saved email-server password and login cookies are encrypted with it. Back it up with the database. |
 | `APP_DEBUG` | `false` | `true` shows technical errors to visitors: only ever on a private test copy. |
 | `APP_URL` | `https://your-domain.com` | Exact address, no trailing slash. Used in emails, sitemap, share pictures and the Google sign-in return address. |
-| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | your email and a strong password | Read only by `php artisan db:seed --force` to create the first admin. Remove the password from the file afterwards. |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | your email and a strong password (10+ characters) | Read only by `php artisan db:seed --force` to create the first admin. Remove the password from the file afterwards. |
 | `APP_LOCALE`, `APP_FALLBACK_LOCALE` | `en` | The site offers English and Bangla; visitors switch with the language button. |
 | `LOG_CHANNEL`, `LOG_LEVEL` | `stack`, `error` | Logs go to `storage/logs/`. |
 | `DB_CONNECTION` | `mysql` | |

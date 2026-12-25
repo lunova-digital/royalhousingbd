@@ -77,7 +77,7 @@ DB_USERNAME=cpuser_dbuser
 DB_PASSWORD=<the database password>
 QUEUE_FROM_SCHEDULER=true
 ADMIN_EMAIL=<your email, used to sign in to the admin>
-ADMIN_PASSWORD=<a strong first password>
+ADMIN_PASSWORD=<a strong first password, 10+ characters>
 # Layout B only:
 PUBLIC_PATH=/home/<cpuser>/public_html
 ```
@@ -93,7 +93,7 @@ No terminal and no cron trick? In File Manager create a **symbolic link** named 
 
 ## 7. Create your admin account
 
-Run once: `php artisan db:seed --force`. In production this creates the admin account from `ADMIN_EMAIL` / `ADMIN_PASSWORD` and adds any standard reference rows (locations, types) that are missing. Your listings and text stay as imported (the rehearsal compared the row counts before and after). The data pack contains **no** admin account, so this is how the first one appears.
+Run once: `php artisan db:seed --force`. (On a live site it refuses to run with an empty, default or short admin password and tells you so.) In production this creates the admin account from `ADMIN_EMAIL` / `ADMIN_PASSWORD` and adds any standard reference rows (locations, types) that are missing. Your listings and text stay as imported (the rehearsal compared the row counts before and after). The data pack contains **no** admin account, so this is how the first one appears.
 
 Then **remove `ADMIN_PASSWORD` from `.env`** (replace it with any other text); after you have signed in and changed the password in the admin, `.env` should no longer hold a working password.
 

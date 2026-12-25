@@ -18,5 +18,9 @@
 - MySQL/MariaDB. Runs on shared cPanel hosting: image resizing falls back to PHP GD when ImageMagick or `proc_open` is unavailable; web root can be outside the application folder (`deploy/cpanel`, `PUBLIC_PATH`).
 - `scripts/build-release.sh` builds the upload-ready package; `scripts/export-data.sh` exports database and uploads; `scripts/licenses.sh` lists third-party licences.
 
+### Security
+- Dependencies updated for published advisories (Laravel 13.49, Symfony 7.4.27, Guzzle, CommonMark, Carbon, phpseclib, React Router); `composer audit` and `pnpm audit` are clean.
+- The first-admin seeder refuses an empty, default or short password on a live site; `.env.example` no longer carries a default admin login.
+
 ### Mobile
 - Android app 1.2 (separate repository). iOS is not included.
