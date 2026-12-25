@@ -11,6 +11,7 @@ Sign in at **https://royalhousingbd.com/admin** (the admin login page is at `/lo
 | See what happened on the site | **Leads → Inbox** (the bell). Bookings, new members, contact messages, reminders. |
 | Confirm or cancel a consultation | **Leads → Consultations**. Call or WhatsApp the visitor from the row, then **Confirm**. |
 | Read messages from the Contact page | **Leads → Contact messages**. Mark them handled when done. |
+| Set up the email account the site sends from | **Leads → Notification settings → Email server (SMTP)**. Press *Send test* to check it. |
 | Choose what is emailed to me | **Leads → Notification settings** (see [NOTIFICATIONS](NOTIFICATIONS.md)). |
 
 ## Properties

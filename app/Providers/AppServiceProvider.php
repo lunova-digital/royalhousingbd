@@ -11,6 +11,7 @@ use Illuminate\Support\ServiceProvider;
 use Modules\Account\Support\Sms\LogSmsSender;
 use Modules\Account\Support\Sms\SmsSender;
 use Modules\Content\Translation\TextOverrideLoader;
+use Modules\Notification\Services\MailConfig;
 use Modules\Site\Site;
 
 class AppServiceProvider extends ServiceProvider
@@ -28,6 +29,9 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // The email server the admin saved in the panel (Leads → Notification settings) replaces the .env one.
+        MailConfig::apply();
+
         // NFR-003: basic rate limiting on the admin login.
         RateLimiter::for('login', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
         // Public accounts: a broad per-IP ceiling here; AuthController also throttles per identifier.

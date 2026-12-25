@@ -23,7 +23,7 @@ What you are receiving, what you own, and where to read more.
 
 - The code, content, listings, masterplans, brochures and member data are yours.
 - **Admin login.** The admin account is created from the `ADMIN_EMAIL` / `ADMIN_PASSWORD` values on the server. Sign in once and change the password.
-- **Email delivery.** Notification emails need real SMTP details (host, port, user, password, sender address). Until they are set on the server, emails are only written to a log. See [NOTIFICATIONS.md](NOTIFICATIONS.md#email-setup).
+- **Email delivery.** Notification emails need an email account. Enter its SMTP details in the admin panel (Leads → Notification settings → Email server) and press *Send test*. Until then, emails are only written to a log. See [NOTIFICATIONS.md](NOTIFICATIONS.md#email-setup).
 - **Google sign-in** ("Continue with Google") uses your Google Cloud OAuth client. Keep its owner account in your hands.
 - **SMS codes** (password reset for members with only a mobile number) are not connected to an SMS gateway. Those members cannot reset by phone until one is added.
 - **Store accounts.** Google Play and Apple developer accounts are paid for and owned by you.

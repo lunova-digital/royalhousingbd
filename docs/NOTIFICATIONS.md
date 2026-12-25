@@ -25,20 +25,16 @@ Turning the email off never removes the inbox line.
 
 ## Email setup
 
-Emails are only delivered when the server has SMTP details. Ask your hosting contact to set these values (use your email provider's SMTP settings):
+Emails are delivered through an email server you enter in the admin panel: **Leads → Notification settings → Email server (SMTP)**.
 
-```
-MAIL_MAILER=smtp
-MAIL_HOST=<smtp host>
-MAIL_PORT=587
-MAIL_USERNAME=<user>
-MAIL_PASSWORD=<password>
-MAIL_SCHEME=null
-MAIL_FROM_ADDRESS=<an address on your domain>
-MAIL_FROM_NAME="Royal Housing BD"
-```
+1. Get the details from your hosting or email provider. On cPanel: *Email Accounts → Create*, then *Connect Devices* shows the host (usually `mail.yourdomain.com`), the port (465 with SSL/TLS, or 587 with STARTTLS), and the username (the full address).
+2. Fill in host, security, port, username, password and the address and name emails are sent from.
+3. Type your own address in **Send a test to** and press **Send test**. It sends with what is on screen, before you save, and shows the server's real answer if it fails (wrong password, blocked port, and so on).
+4. Switch **Send email through this server** on and press **Save email server**.
 
-If **Notification settings** shows "the server's mailer is set to log", delivery is not set up yet.
+The password is stored encrypted and is never shown again; leave the box empty to keep it. If the switch is off, the server's own `MAIL_*` values (in `.env`) are used, which on a fresh install only write emails to a log. The same server also sends members' password-reset emails.
+
+Moving the site to another server: keep its `APP_KEY`, or the saved password cannot be read and must be typed again.
 
 ## How it works
 
@@ -52,10 +48,10 @@ If **Notification settings** shows "the server's mailer is set to log", delivery
 
 | Symptom | Check |
 | --- | --- |
-| Inbox fills but no emails | Mailer is `log`; SMTP values missing or wrong; use **Send a test** |
+| Inbox fills but no emails | No email server saved (the page shows a red notice), or wrong details: use **Send test** on the Email server card |
 | "Send a test" works but real events do not email | Queue worker not running (hosting `status` shows `queue: false`) |
 | No reminders | Scheduler not running (`scheduler: false`), or the booking is more than 24 hours away or already reminded |
-| Emails go to spam | Use a `MAIL_FROM_ADDRESS` on your own domain and set SPF/DKIM with your mail provider |
+| Emails go to spam | Send from an address on your own domain (the "Send from" box) and set SPF/DKIM with your mail provider |
 
 ## For developers
 

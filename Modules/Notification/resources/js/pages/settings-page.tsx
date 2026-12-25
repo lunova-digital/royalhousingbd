@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 import { api, ApiError } from '@/lib/api'
 
+import { SmtpCard } from '../smtp-card'
 import type { Rule } from '../types'
 
 type Loaded = { rules: Rule[]; default_recipient: string; mailer: string }
@@ -72,8 +73,12 @@ export function SettingsPage() {
       />
       {message && <Alert variant={message.ok ? 'success' : 'destructive'}>{message.text}</Alert>}
       {data.mailer === 'log' && (
-        <Alert variant="destructive">The server&apos;s mailer is set to “log”, so emails are written to the log and not delivered. Ask your developer to set the SMTP details (see the Notifications guide).</Alert>
+        <Alert variant="destructive">No email server is set up yet, so emails are only written to a log and not delivered. Fill in the Email server card below.</Alert>
       )}
+      <SmtpCard
+        defaultTo={data.default_recipient}
+        onSaved={() => void api<Loaded>('/admin/notifications/rules').then((fresh) => setData((d) => d && { ...d, mailer: fresh.mailer }))}
+      />
 
       {data.rules.map((rule) => (
         <Card key={rule.event}>

@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Mail;
 use Modules\Consultation\Mail\ConsultationBooked;
 use Modules\Consultation\Models\Consultation;
 use Modules\Notification\Mail\NotificationMail;
+use Modules\Notification\Services\MailConfig;
 use Modules\Site\Site;
 
 /** The email for one event, sent in the background; a failed send is retried twice. */
@@ -37,6 +38,9 @@ class SendNotificationEmail implements ShouldQueue
 
     public function handle(): void
     {
+        // A worker that has been running a while must still use the SMTP settings saved since it started.
+        MailConfig::apply();
+
         // A new booking keeps its own, fuller email.
         $consultation = $this->event === 'consultation.booked' ? Consultation::query()->find($this->data['id'] ?? 0) : null;
         $mail = $consultation

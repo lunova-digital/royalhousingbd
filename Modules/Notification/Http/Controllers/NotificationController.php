@@ -8,7 +8,9 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
 use Modules\Notification\Mail\NotificationMail;
 use Modules\Notification\Models\AdminNotification;
+use Modules\Notification\Models\MailSetting;
 use Modules\Notification\Models\NotificationRule;
+use Modules\Notification\Services\MailConfig;
 use Modules\Notification\Support\Events;
 use Modules\Site\Site;
 
@@ -109,5 +111,98 @@ class NotificationController
         }
 
         return response()->json(['message' => 'Sent to '.implode(', ', $to).(config('mail.default') === 'log' ? ' (the mailer is "log": written to the log, not delivered)' : '').'.']);
+    }
+
+    /** The saved email server; the password itself is never sent back, only whether one is stored. */
+    public function smtp(): JsonResponse
+    {
+        $m = MailSetting::current();
+
+        return response()->json(['smtp' => $this->smtpPayload($m)]);
+    }
+
+    public function saveSmtp(Request $request): JsonResponse
+    {
+        $data = $this->validateSmtp($request);
+        $m = MailSetting::query()->first() ?? new MailSetting;
+        $m->fill([
+            'enabled' => $data['enabled'],
+            'host' => $data['host'] ?? null,
+            'port' => $data['port'],
+            'encryption' => $data['encryption'],
+            'username' => $data['username'] ?? null,
+            'from_address' => $data['from_address'] ?? null,
+            'from_name' => $data['from_name'] ?? null,
+        ]);
+        // An empty password box keeps the stored one; "clear_password" removes it.
+        if (filled($data['password'] ?? null)) {
+            $m->password = $data['password'];
+        } elseif ($data['clear_password'] ?? false) {
+            $m->password = null;
+        }
+        $m->save();
+        MailConfig::apply();
+
+        return response()->json(['smtp' => $this->smtpPayload($m)]);
+    }
+
+    /** Sends one email through the values on screen (saved or not), so a wrong password shows here and not on a customer's booking. */
+    public function testSmtp(Request $request): JsonResponse
+    {
+        $data = $this->validateSmtp($request, requireHost: true);
+        $request->validate(['to' => ['required', 'email', 'max:190']]);
+
+        $stored = MailSetting::current();
+        $candidate = new MailSetting(['host' => $data['host'], 'port' => $data['port'], 'encryption' => $data['encryption'], 'username' => $data['username'] ?? null]);
+        $candidate->password = filled($data['password'] ?? null) ? $data['password'] : $stored->password;
+        $fromAddress = $data['from_address'] ?? $stored->from_address ?: config('mail.from.address');
+        $fromName = $data['from_name'] ?? $stored->from_name ?: config('mail.from.name');
+
+        try {
+            $mailer = Mail::build($candidate->mailerConfig());
+            $mailer->alwaysFrom($fromAddress, $fromName);
+            $mailer->to($request->input('to'))->send(new NotificationMail('Test email from '.(Site::settings()['site_name'] ?? 'the site'), 'If you can read this, the email server settings work.', Site::baseUrl().'/admin/notifications/settings'));
+        } catch (\Throwable $e) {
+            return response()->json(['message' => 'The email could not be sent: '.$this->cleanError($e)], 422);
+        }
+
+        return response()->json(['message' => 'Sent to '.$request->input('to').'. Check that inbox (and spam).']);
+    }
+
+    private function validateSmtp(Request $request, bool $requireHost = false): array
+    {
+        $enabled = $request->boolean('enabled');
+
+        return $request->validate([
+            'enabled' => ['required', 'boolean'],
+            'host' => [($enabled || $requireHost) ? 'required' : 'nullable', 'string', 'max:190', 'regex:/^[A-Za-z0-9.-]+$/'],
+            'port' => ['required', 'integer', 'between:1,65535'],
+            'encryption' => ['required', Rule::in(MailSetting::ENCRYPTIONS)],
+            'username' => ['nullable', 'string', 'max:190'],
+            'password' => ['nullable', 'string', 'max:500'],
+            'clear_password' => ['sometimes', 'boolean'],
+            'from_address' => [$enabled ? 'required' : 'nullable', 'email', 'max:190'],
+            'from_name' => ['nullable', 'string', 'max:120'],
+        ], ['host.regex' => 'The host should look like mail.example.com (no http:// and no port).']);
+    }
+
+    private function smtpPayload(MailSetting $m): array
+    {
+        return [
+            'enabled' => (bool) $m->enabled,
+            'host' => (string) $m->host,
+            'port' => (int) $m->port,
+            'encryption' => $m->encryption,
+            'username' => (string) $m->username,
+            'has_password' => filled($m->password),
+            'from_address' => (string) $m->from_address,
+            'from_name' => (string) $m->from_name,
+        ];
+    }
+
+    /** The server's reply without any secret that might be echoed in it. */
+    private function cleanError(\Throwable $e): string
+    {
+        return mb_substr(trim(preg_replace('/\s+/', ' ', $e->getMessage())), 0, 300);
     }
 }
