@@ -33,7 +33,7 @@ rm -rf "$dist"
 mkdir -p "$stage"
 
 # Tracked files only, without what a client's server must not receive or never uses.
-EXCLUDE='^(\.lunova\.yml|\.lunova/|\.github/|\.gitattributes$|\.editorconfig$|CLAUDE\.md$|REDESIGN_INVENTORY\.md$|TRANSLATION_GAPS\.md$|tests/|mobile/|deploy/nginx/|components\.json$|phpunit\.xml$|package\.json$|pnpm-lock\.yaml$|tsconfig.*\.json$|vite\.config\.ts$|\.npmrc$|Modules/[^/]+/Tests/|docs/.*\.gif$)'
+EXCLUDE='^(\.lunova\.yml|\.lunova/|\.github/|\.gitattributes$|\.editorconfig$|CLAUDE\.md$|REDESIGN_INVENTORY\.md$|TRANSLATION_GAPS\.md$|tests/|mobile/|deploy/nginx/|components\.json$|phpunit\.xml$|package\.json$|pnpm-lock\.yaml$|tsconfig.*\.json$|vite\.config\.ts$|\.npmrc$|Modules/[^/]+/Tests/|docs/.*\.gif$|scripts/(build-release|licenses)\.sh$)'
 git ls-files -z | grep -zvE "$EXCLUDE" | rsync -a --from0 --files-from=- "$root"/ "$stage"/
 
 # Built assets (not in git).

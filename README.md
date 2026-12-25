@@ -15,7 +15,7 @@ theme tokens live in `resources/css/app.css` under `@theme`.
 
 ## Delivery documents
 
-[Handover](docs/HANDOVER.md) · [Admin user guide](docs/USER-GUIDE.md) · [Notifications](docs/NOTIFICATIONS.md) · [Architecture](docs/ARCHITECTURE.md) · [Operations](docs/OPERATIONS.md) · [Database and file access](docs/ACCESS.md)
+[Handover](docs/HANDOVER.md) · [Admin user guide](docs/USER-GUIDE.md) · [Notifications](docs/NOTIFICATIONS.md) · [Architecture](docs/ARCHITECTURE.md) · [Operations](docs/OPERATIONS.md) · [Install on cPanel](docs/INSTALL-CPANEL.md) · [Acceptance](docs/ACCEPTANCE.md)
 
 ## Quickstart
 
