@@ -7,6 +7,8 @@ domains:
 php: "8.3"
 node: "22"
 database: mysql
+queue: true       # queue:work (QUEUE_CONNECTION=database): notification emails and inbox rows run in the background
+scheduler: true   # schedule:run every minute: consultation reminders, pruning
 # OG share images and avatars are made with ImageMagick (+ Pango for text, librsvg for SVG)
 packages: [imagemagick, librsvg2-bin]
 build:
