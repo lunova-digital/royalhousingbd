@@ -20,7 +20,7 @@ theme tokens live in `resources/css/app.css` under `@theme`.
 ## Quickstart
 
 ```sh
-cp .env.example .env
+cp .env.example .env            # then set ADMIN_EMAIL and ADMIN_PASSWORD (and the DB_* values)
 composer install
 php artisan key:generate
 php artisan migrate --seed      # admin + demo content (demo is skipped in production)
@@ -29,10 +29,10 @@ php artisan storage:link        # uploads at storage/app/public → /storage
 
 pnpm install
 pnpm build                      # or `pnpm dev` alongside the server for HMR
-php artisan serve               # http://localhost:8000  (admin: /admin, login admin@royalhousingbd.com / password)
+php artisan serve               # http://localhost:8000  (admin: /admin, sign in with your ADMIN_EMAIL / ADMIN_PASSWORD)
 ```
 
-`ADMIN_EMAIL` / `ADMIN_PASSWORD` in `.env` set the seeded login. Image
+`ADMIN_EMAIL` / `ADMIN_PASSWORD` in `.env` set the seeded login; there is no default password, and a weak one is refused on a live site. Image
 optimisation uses ImageMagick (`magick` on PATH); without it originals are
 stored as-is.
 
